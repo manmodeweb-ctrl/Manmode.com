@@ -217,7 +217,7 @@
     eyebrow:"THE MAN MODE EDIT · 2026", heroTitle:"OWN YOUR", heroHighlight:"IDENTITY.",
     heroCopy:"A considered collection for the way you move through the world. Simple choices. Strong presence.",
     buttonText:"DISCOVER THE COLLECTION",
-    railKicker:"THE MAN MODE EDIT",railTitle:"ON THE RAIL.",railCopy:"Everyday essentials, selected with intention.",railImageUrl:"",
+    railKicker:"THE MAN MODE EDIT",railTitle:"ON THE RAIL.",railCopy:"Everyday essentials, selected with intention.",
     reviewsTitle:"WHAT CUSTOMERS SAY.",reviews:[{name:"MAN MODE CUSTOMER",text:"Great quality and a smooth shopping experience."},{name:"MAN MODE CUSTOMER",text:"Simple style, exactly what I was looking for."},{name:"MAN MODE CUSTOMER",text:"Good service and a collection worth coming back to."}],
     preset:"white",colors:{bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},
     sections:{announcement:true,showcase:true,hero:true,categories:true,products:true,rail:true,reviews:true,about:true,contact:true,footer:true},contact:{whatsapp:"",email:"",phone:"",address:"",instagram:"",facebook:""}
@@ -230,7 +230,7 @@
       const [{data,error},{data:checkoutData,error:checkoutError}]=await Promise.all([supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),supabaseClient.from("site_settings").select("value").eq("key","checkout_settings").maybeSingle()]);
       if(error) throw error; if(checkoutError) throw checkoutError;
       const checkout=checkoutData?.value||{}; $("insideChattogramFee").value=checkout.inside_chattogram_fee??70; $("outsideChattogramFee").value=checkout.outside_chattogram_fee??150; $("deliveryNote").value=checkout.delivery_note||""; $("deliveryAdvanceAmount").value=checkout.delivery_advance_amount??100; $("bkashEnabled").checked=checkout.bkash_enabled===true; $("bkashNumber").value=checkout.bkash_number||""; $("bkashInstruction").value=checkout.bkash_instruction||"Send Money and use your Order ID as reference. The store will verify payment manually."; $("codEnabled").checked=checkout.cod_enabled!==false;
-      themeDraft={...defaultTheme,...(data?.value||{}),logoUrl:(data?.value?.logoUrl||data?.value?.logo||""),bannerUrl:(data?.value?.bannerUrl||""),railImageUrl:(data?.value?.railImageUrl||""),colors:{...defaultTheme.colors,...(data?.value?.colors||{}),bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},sections:{...defaultTheme.sections,...(data?.value?.sections||{})},reviews:Array.isArray(data?.value?.reviews)?data.value.reviews:defaultTheme.reviews,contact:{...defaultTheme.contact,...(data?.value?.contact||{})}};
+      themeDraft={...defaultTheme,...(data?.value||{}),logoUrl:(data?.value?.logoUrl||data?.value?.logo||""),bannerUrl:(data?.value?.bannerUrl||""),colors:{...defaultTheme.colors,...(data?.value?.colors||{}),bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},sections:{...defaultTheme.sections,...(data?.value?.sections||{})},reviews:Array.isArray(data?.value?.reviews)?data.value.reviews:defaultTheme.reviews,contact:{...defaultTheme.contact,...(data?.value?.contact||{})}};
       const set=(id,v)=>{if($(id)) $(id).value=v??"";};
       set("themeLogoText",themeDraft.logoText);set("themeAnnouncement",themeDraft.announcement);set("themeEyebrow",themeDraft.eyebrow);
       set("themeHeroTitle",themeDraft.heroTitle);set("themeHeroHighlight",themeDraft.heroHighlight);set("themeHeroCopy",themeDraft.heroCopy);set("themeButtonText",themeDraft.buttonText);set("themeRailKicker",themeDraft.railKicker);set("themeRailTitle",themeDraft.railTitle);set("themeRailCopy",themeDraft.railCopy);[1,2,3].forEach(i=>{const r=themeDraft.reviews[i-1]||{};set("reviewName"+i,r.name||"");set("reviewText"+i,r.text||"");});set("contactWhatsApp",themeDraft.contact.whatsapp);set("contactEmail",themeDraft.contact.email);set("contactPhone",themeDraft.contact.phone);set("contactAddress",themeDraft.contact.address);set("contactInstagram",themeDraft.contact.instagram);set("contactFacebook",themeDraft.contact.facebook);
@@ -255,8 +255,7 @@
       if(!(await isAdmin()))throw new Error("Admin session expired. Sign in again.");
       const logo=await uploadThemeAsset($("themeLogoFile").files[0],"logo");
       const banner=await uploadThemeAsset($("themeBannerFile").files[0],"banner");
-      const railImage=await uploadThemeAsset($("themeRailFile").files[0],"rail");
-      themeDraft={...themeDraft,logoText:themeVal("themeLogoText")||"MAN MODE",logoUrl:logo||themeDraft.logoUrl||"",bannerUrl:banner||themeDraft.bannerUrl||"",railImageUrl:railImage||themeDraft.railImageUrl||"",
+      themeDraft={...themeDraft,logoText:themeVal("themeLogoText")||"MAN MODE",logoUrl:logo||themeDraft.logoUrl||"",bannerUrl:banner||themeDraft.bannerUrl||"",
         railKicker:themeVal("themeRailKicker"),railTitle:themeVal("themeRailTitle"),railCopy:themeVal("themeRailCopy"),reviews:[1,2,3].map(i=>({name:themeVal("reviewName"+i),text:themeVal("reviewText"+i)})),
         announcement:themeVal("themeAnnouncement"),eyebrow:themeVal("themeEyebrow"),heroTitle:themeVal("themeHeroTitle"),heroHighlight:themeVal("themeHeroHighlight"),
         heroCopy:themeVal("themeHeroCopy"),buttonText:themeVal("themeButtonText"),preset:themeVal("themePreset"),
@@ -264,7 +263,7 @@
         sections:{announcement:$("toggleAnnouncement").checked,showcase:$("toggleShowcase").checked,hero:$("toggleHero").checked,categories:$("toggleCategories").checked,products:$("toggleProducts").checked,rail:$("toggleRail").checked,reviews:$("toggleReviews").checked,about:$("toggleAbout").checked,contact:$("toggleContact").checked,footer:$("toggleFooter").checked},contact:{whatsapp:themeVal("contactWhatsApp"),email:themeVal("contactEmail"),phone:themeVal("contactPhone"),address:themeVal("contactAddress"),instagram:themeVal("contactInstagram"),facebook:themeVal("contactFacebook")}};
       const [{error},{error:checkoutSaveError}]=await Promise.all([supabaseClient.from("site_settings").upsert({key:"active_theme",value:themeDraft,updated_at:new Date().toISOString()},{onConflict:"key"}),supabaseClient.from("site_settings").upsert({key:"checkout_settings",value:{inside_chattogram_fee:Math.max(0,Number(themeVal("insideChattogramFee"))||70),outside_chattogram_fee:Math.max(0,Number(themeVal("outsideChattogramFee"))||150),delivery_note:themeVal("deliveryNote"),delivery_advance_amount:Math.max(0,Number(themeVal("deliveryAdvanceAmount"))||0),bkash_enabled:false,bkash_number:themeVal("bkashNumber"),bkash_instruction:themeVal("bkashInstruction"),cod_enabled:$("codEnabled").checked},updated_at:new Date().toISOString()},{onConflict:"key"})]);
       if(error)throw error; if(checkoutSaveError)throw checkoutSaveError;
-      $("themeLogoFile").value="";$("themeBannerFile").value="";$("themeRailFile").value="";
+      $("themeLogoFile").value="";$("themeBannerFile").value="";
       $("themeStatus").textContent="Published successfully. Open the live website and refresh to see your changes.";
       say("Website design settings published.");
     }catch(err){$("themeStatus").textContent="Save failed: "+err.message;}
