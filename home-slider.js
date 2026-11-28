@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ["https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1100&q=85","Modern Form"],
     ["https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1100&q=85","Essential Style"],
     ["https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1100&q=85","New Season"],
-    ["https://images.unsplash.com/photo-1523398002811-999ca8(decoding)","MAN MODE Edit"],
+    ["https://images.unsplash.com/photo-1523398002811-999ca8?auto=format&fit=crop&w=1100&q=85","MAN MODE Edit"],
     ["https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=1100&q=85","Daily Rotation"],
     ["https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1100&q=85","The Collection"]
   ];
