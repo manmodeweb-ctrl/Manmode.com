@@ -1,0 +1,31 @@
+/* MAN MODE reference-inspired homepage styling */
+.reference-campaign{position:relative;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#111;color:#f7f3ee;padding:48px 5%}
+.reference-campaign-film{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08) 75%),#222;filter:saturate(.72)}
+.reference-campaign-copy{position:relative;z-index:1;width:min(100%,680px);margin:0 auto}
+.reference-campaign-kicker{font:600 10px Manrope,sans-serif;letter-spacing:2px;color:#ddd;margin:0 0 14px}
+.reference-campaign-copy h2{font:500 clamp(36px,8vw,76px)/.98 Manrope,sans-serif;letter-spacing:-2px;color:#fff;margin:0 0 24px}
+.reference-campaign-copy h2 span{font-weight:800}
+.reference-campaign-copy>a{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100%,560px);padding:19px 22px;background:#f2eee9;color:#111;font:600 13px Manrope,sans-serif}
+.reference-campaign-copy>a span{font-size:20px}
+.shop-home .category-strip,.shop-home>.section-heading{display:none!important}
+.shop-home.section-wrap{padding:58px 4.5%;background:#fff;color:#111}
+.shop-home .product-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid #ddd}
+.shop-home .product-section-heading h2{font:500 12px Manrope,sans-serif;letter-spacing:1px;color:#666}
+.home-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px}
+.home-product-grid .shop-card{border:0;background:#fff;min-width:0}
+.home-product-grid .shop-card-image{height:auto;aspect-ratio:.78;background:#f2f2f2;overflow:hidden}
+.home-product-grid .shop-card-image img{width:100%;height:100%;object-fit:cover}
+.home-product-grid .shop-card-details{padding:10px 0}
+.home-product-grid .shop-card-category,.home-product-grid .variant-group,.home-product-grid .variant-error{display:none}
+.home-product-grid .shop-card-details h3,.home-product-grid .shop-card-details h3 a{font:700 14px/1.35 Manrope,sans-serif;color:#111}
+.home-product-grid .shop-card-price{font:400 13px Manrope,sans-serif;color:#666;margin-top:5px}
+.customer-reviews{padding:62px 4.5%;background:#fff;color:#111}
+.reviews-heading{text-align:left;margin:0 0 26px}
+.reviews-heading h2{font:500 clamp(30px,5vw,42px)/1.1 Georgia,serif;letter-spacing:-1px;color:#111}
+.reviews-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 12px}
+.review-card{flex:0 0 min(88%,420px);scroll-snap-align:start;border:1px solid #e1e1e1;border-radius:18px;background:#fafafa;padding:22px}
+.site-footer{background:#493126;color:#e9dfd5;border:0;padding:48px 5% 25px}
+.site-footer .footer-brand,.site-footer .footer-bottom,.site-footer .footer-bottom a{color:#eee4db}
+.brand-story,.contact-strip{display:none!important}
+@media(min-width:760px){.reference-campaign{min-height:620px;padding:64px 7%}.shop-home.section-wrap{padding:76px 6%}.home-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 18px}.customer-reviews{padding:80px 6%}.review-card{flex-basis:360px}}
+@media(max-width:520px){.reference-campaign{min-height:430px;padding:30px 5%}.shop-home.section-wrap{padding:42px 4.5%}.home-product-grid{gap:25px 10px}.home-product-grid .shop-card-details h3,.home-product-grid .shop-card-details h3 a{font-size:12px}.home-product-grid .shop-card-price{font-size:12px}}
