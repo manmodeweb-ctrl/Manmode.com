@@ -82,12 +82,12 @@
 .on-rail-section{min-height:520px;padding-top:115px!important}
 .on-rail-heading{margin-bottom:28px!important}
 .rail-products:before{top:0;height:3px;background:linear-gradient(#aaa,#777)}
-.rail-product{flex-basis:46%!important;max-width:46%!important;transform:scale(.94)!important;opacity:1!important;padding:0 4px 6px!important}
+.rail-product{flex-basis:34%!important;max-width:34%!important;transform:scale(1)!important;opacity:1!important;padding:0 5px 8px!important}
 .rail-product.is-active{transform:scale(1)!important}
 .rail-hanger-wrap{height:25px!important}
 .rail-hanger{height:30px!important;max-width:100px!important}
 .rail-product-image{height:clamp(220px,60vw,340px)!important;max-width:100%!important;align-items:center!important}
-.rail-product-image img{object-fit:contain!important;filter:drop-shadow(0 5px 3px #0002)!important}
+.rail-product-image img{object-fit:contain!important;object-position:center top!important;filter:drop-shadow(0 8px 5px #0002)!important}
 .rail-carousel-controls{display:none!important}
 .rail-detail{margin-top:16px!important}
 .rail-detail-name{font-size:13px!important;color:#222!important}
