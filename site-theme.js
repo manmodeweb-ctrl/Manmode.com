@@ -78,6 +78,16 @@ document.addEventListener("DOMContentLoaded",async()=>{
       @media(max-width:700px){.product-showcase{padding:8px 10px 12px!important}.studio-slider-top{font-size:7px;margin-bottom:6px}.studio-slide{grid-template-columns:1fr 1fr!important;gap:6px}.studio-model,.showcase-image-link{height:clamp(205px,57vw,330px)!important;max-height:330px}.studio-model img{object-position:center 20%}.studio-model span,.showcase-image-link span{left:5px;bottom:5px;padding:5px;font-size:7px}.showcase-bottom{margin-top:8px}.showcase-caption p{font-size:7px!important}.showcase-caption h2{font-size:13px!important}.showcase-caption span{font-size:9px}.showcase-controls{gap:6px}.showcase-arrow{width:27px!important;height:27px!important}.studio-count{font-size:8px}}
       @media(prefers-reduced-motion:reduce){.product-showcase *{scroll-behavior:auto}}
 `;
+    visibilityStyle.textContent += `
+      /* The old oversized standalone hero must not push the paired slider below the fold. */
+      .hero{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}
+      .product-showcase{display:block!important;margin:0!important}
+      @media(max-width:700px){
+        .product-showcase{padding:8px 10px 12px!important}
+        .studio-slide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
+        .studio-model,.showcase-image-link{height:clamp(190px,55vw,300px)!important;min-height:0!important;max-height:300px!important}
+      }
+    `;
     document.head.appendChild(visibilityStyle);
     const css=(name,value)=>{if(value)root.style.setProperty(name,value);};
     css("--bg",colors.bg);css("--surface",colors.surface);css("--text",colors.text);css("--muted",colors.muted);css("--gold",colors.accent);
