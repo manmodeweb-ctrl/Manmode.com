@@ -729,3 +729,36 @@ html,body{background:#fff!important;color:#111!important}
 .demo-size-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.demo-size{border:1px solid #bbb;padding:5px 8px;font-size:9px;color:#111}
 .demo-review{background:#fff}.demo-card .shop-card-image{height:300px}
 @media(max-width:700px){.hero{grid-template-columns:1fr;padding:285px 7% 48px;min-height:560px}.hero::after{width:100%;height:250px;top:0}.hero h1{font-size:clamp(38px,10vw,58px)}.showcase-stage{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}.showcase-image-link{min-height:290px;height:105vw}.showcase-arrow{width:29px;height:29px;font-size:16px}.on-rail-section{padding:60px 5%}.rail-product-image{height:260px}.reviews-grid{grid-template-columns:1fr}.customer-reviews{padding:65px 5%}}
+
+
+/* MAN MODE — white studio model carousel (homepage first section only) */
+.product-showcase.studio-carousel{
+  display:block!important;position:relative!important;width:100%;margin:0!important;
+  padding:14px 0 12px!important;background:#fff!important;color:#111!important;
+  border:0!important;overflow:hidden!important;
+}
+.studio-carousel-viewport{width:100%;overflow:hidden;position:relative;background:#fff;touch-action:pan-y;}
+.studio-carousel-track{display:flex;align-items:flex-start;gap:18px;will-change:transform;transition:transform .55s ease;}
+.studio-carousel-card{flex:0 0 420px;width:420px;text-align:center;background:#fff;color:#111;}
+.studio-carousel-photo{height:440px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#fff;overflow:hidden;}
+.studio-carousel-photo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;background:#fff;}
+.studio-carousel-card-title{padding:7px 4px 0;font:500 12px/1.4 "DM Sans",sans-serif;color:#222;}
+.studio-carousel-card-price{font:400 11px/1.5 "DM Sans",sans-serif;color:#555;}
+.studio-carousel-footer{max-width:500px;margin:0 auto;padding:4px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;}
+.studio-carousel-caption{text-align:center;flex:1;min-width:0;}
+.studio-carousel-caption p{font-size:8px;letter-spacing:2px;color:#888;margin:0 0 3px;}
+.studio-carousel-caption h2{font:600 13px/1.4 "DM Sans",sans-serif;color:#111;margin:0;}
+.studio-carousel-caption>span:not(.studio-carousel-count){font:400 11px "DM Sans",sans-serif;color:#555;}
+.studio-carousel-count{display:block;font:400 9px "DM Sans",sans-serif;color:#888;margin-top:4px;}
+.studio-carousel-arrow{flex:0 0 30px;width:30px;height:30px;border:0;background:transparent;color:#111;font-size:20px;cursor:pointer;}
+@media(max-width:700px){
+ .product-showcase.studio-carousel{padding:5px 0 8px!important;}
+ .studio-carousel-track{gap:10px;}
+ .studio-carousel-card{flex-basis:calc(100vw - 76px);width:calc(100vw - 76px);}
+ .studio-carousel-photo{height:clamp(280px,58vh,410px);}
+ .studio-carousel-card-title{font-size:11px;padding-top:5px;}
+ .studio-carousel-card-price{font-size:10px;}
+ .studio-carousel-footer{padding:3px 12px 0;max-width:100%;}
+ .studio-carousel-arrow{flex-basis:28px;width:28px;height:28px;}
+}
+@media(prefers-reduced-motion:reduce){.studio-carousel-track{transition:none;}}
