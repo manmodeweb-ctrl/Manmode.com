@@ -1,6 +1,7 @@
 /* MAN MODE reference-inspired homepage styling */
 .reference-campaign{position:relative;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#111;color:#f7f3ee;padding:48px 5%}
-.reference-campaign-film{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08) 75%),#222;filter:saturate(.72)}
+.reference-campaign-film{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08) 75%),url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=88") center 28%/cover no-repeat;filter:saturate(.72)}
+.rail-demo-note{display:none!important}
 .reference-campaign-copy{position:relative;z-index:1;width:min(100%,680px);margin:0 auto}
 .reference-campaign-kicker{font:600 10px Manrope,sans-serif;letter-spacing:2px;color:#ddd;margin:0 0 14px}
 .reference-campaign-copy h2{font:500 clamp(36px,8vw,76px)/.98 Manrope,sans-serif;letter-spacing:-2px;color:#fff;margin:0 0 24px}
