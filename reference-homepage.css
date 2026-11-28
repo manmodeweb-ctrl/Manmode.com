@@ -29,3 +29,16 @@
 .brand-story,.contact-strip{display:none!important}
 @media(min-width:760px){.reference-campaign{min-height:620px;padding:64px 7%}.shop-home.section-wrap{padding:76px 6%}.home-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 18px}.customer-reviews{padding:80px 6%}.review-card{flex-basis:360px}}
 @media(max-width:520px){.reference-campaign{min-height:430px;padding:30px 5%}.shop-home.section-wrap{padding:42px 4.5%}.home-product-grid{gap:25px 10px}.home-product-grid .shop-card-details h3,.home-product-grid .shop-card-details h3 a{font-size:12px}.home-product-grid .shop-card-price{font-size:12px}}
+
+
+/* Reference sequence: NINE TO FIVE, ON THE RAIL, cinematic interlude, TIMELESS BASICS. */
+.reference-campaign-nine{min-height:500px;background:#090909}
+.reference-campaign-nine .reference-campaign-film{background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.12)),linear-gradient(135deg,#292929,#080808 70%)}
+.reference-film-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#111}
+.reference-film-panel{min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:34px;color:#fff;background-size:cover;background-position:center;text-decoration:none;position:relative;isolation:isolate}
+.reference-film-panel:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.05) 75%)}
+.reference-film-one{background-image:url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85")}
+.reference-film-two{background-image:url("https://images.unsplash.com/photo-1506629905607-d9a6d3a3c7d4?auto=format&fit=crop&w=1200&q=85")}
+.reference-film-panel span{font:600 9px Manrope,sans-serif;letter-spacing:2px}
+.reference-film-panel strong{font:500 clamp(22px,3vw,38px)/1.05 Manrope,sans-serif;letter-spacing:-1px}
+@media(max-width:600px){.reference-film-grid{grid-template-columns:1fr}.reference-film-panel{min-height:300px}.reference-campaign-nine{min-height:420px}}
