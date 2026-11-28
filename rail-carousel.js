@@ -29,13 +29,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       theme=data?.value||{};
     }
   }catch(e){console.warn("ON THE RAIL settings unavailable",e);}
-  let products=Array.isArray(theme.railItems)&&theme.railItems.length?theme.railItems:null;
+  let products=Array.isArray(theme.railItems)&&theme.railItems.some(p=>p&&p.image&&!String(p.image).startsWith("demo:"))?theme.railItems.filter(p=>p&&p.image&&!String(p.image).startsWith("demo:")):null;
   // Prefer actual products already managed in the MAN MODE admin panel.
   if(!products && typeof supabaseClient!=="undefined"){
     try{
       const {data,error}=await supabaseClient.from("products")
         .select("id,name,price,image_url,sizes,active,stock,created_at")
-        .eq("active",true).order("created_at",{ascending:false}).limit(7);
+        .eq("active",true).order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(8);
       if(!error && Array.isArray(data) && data.length){
         products=data.filter(p=>p.image_url).map(p=>({
           id:p.id,name:p.name,price:p.price,image:p.image_url,
