@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if(!products.length) products=defaults;
   const seconds=Math.max(2,Math.min(20,Number(theme.railAutoSlideSeconds)||4.2));
   const money=p=>p.price!==undefined&&p.price!==null&&String(p.price).trim()?String(p.price):"";
-  const hanger='<svg class="rail-hanger" viewBox="0 0 160 46" aria-hidden="true"><path d="M80 1c-7 0-9 8-4 12 2 2 5 2 7 0 3-3 1-7-2-8" fill="none" stroke="#777" stroke-width="1.8" stroke-linecap="round"/><path d="M80 13 15 42h130L80 13Z" fill="none" stroke="#777" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const hanger='<svg class="rail-hanger" viewBox="0 0 160 54" aria-hidden="true"><path d="M80 1c-8 0-10 8-5 12 2 2 5 2 7 0 3-3 1-7-2-8" fill="none" stroke="#777" stroke-width="1.7" stroke-linecap="round"/><path d="M80 13v5" fill="none" stroke="#777" stroke-width="1.7"/><path d="M80 18 12 49h136L80 18Z" fill="none" stroke="#777" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   function demoGarment(seed){
     const palettes=[["#d8d1c5","#b9ad9c"],["#242424","#555"],["#b7c5ce","#7d929f"],["#8b6d57","#634a3a"],["#e6e0d4","#c9c0b2"],["#59665b","#37473d"],["#d0c6b8","#a99b89"]];
     const [fabric,shade]=palettes[(Number(String(seed).match(/\d+/)?.[0]||1)-1)%palettes.length];
