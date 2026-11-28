@@ -21,25 +21,6 @@ document.addEventListener("DOMContentLoaded", () => {
       grid.append(card);
     });
   }
-  const showcase=document.querySelector("[data-theme-showcase]");
-  if(showcase){
-    let current=0;
-    const image=showcase.querySelector("[data-showcase-image]"),link=showcase.querySelector("[data-showcase-link]");
-    const category=showcase.querySelector("[data-showcase-category]"),name=showcase.querySelector("[data-showcase-name]"),price=showcase.querySelector("[data-showcase-price]");
-    const render=()=>{const p=demoItems[current];image.src=p.image;image.alt=p.name+" demo product";link.href="products.html";category.textContent="DEMO FEATURED · "+p.category;name.textContent=p.name;price.textContent=money(p.price)+" · SAMPLE PRICE";};
-    showcase.hidden=false;
-    showcase.querySelector("[data-showcase-prev]").onclick=()=>{current=(current+demoItems.length-1)%demoItems.length;render();};
-    showcase.querySelector("[data-showcase-next]").onclick=()=>{current=(current+1)%demoItems.length;render();};
-    render();
-
-    // Always auto-advance every 5 seconds, including on touch devices.
-    // Manual controls remain available and do not disable autoplay.
-    window.setInterval(() => {
-      if (document.hidden) return;
-      current = (current + 1) % demoItems.length;
-      render();
-    }, 5000);
-  }
   const rail=document.querySelector("[data-rail-products]");
   if(rail && !rail.children.length){
     rail.replaceChildren();
