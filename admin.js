@@ -217,8 +217,10 @@
     eyebrow:"THE MAN MODE EDIT · 2026", heroTitle:"OWN YOUR", heroHighlight:"IDENTITY.",
     heroCopy:"A considered collection for the way you move through the world. Simple choices. Strong presence.",
     buttonText:"DISCOVER THE COLLECTION",
-    preset:"midnight", colors:{bg:"#101010",surface:"#191919",text:"#f5f2eb",muted:"#aaa49a",accent:"#c6a36b"},
-    sections:{announcement:true,hero:true,categories:true,products:true,about:true,contact:true,footer:true},contact:{whatsapp:"",email:"",phone:"",address:"",instagram:"",facebook:""}
+    railKicker:"THE MAN MODE EDIT",railTitle:"ON THE RAIL.",railCopy:"Everyday essentials, selected with intention.",railImageUrl:"",
+    reviewsTitle:"WHAT CUSTOMERS SAY.",reviews:[{name:"MAN MODE CUSTOMER",text:"Great quality and a smooth shopping experience."},{name:"MAN MODE CUSTOMER",text:"Simple style, exactly what I was looking for."},{name:"MAN MODE CUSTOMER",text:"Good service and a collection worth coming back to."}],
+    preset:"white",colors:{bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},
+    sections:{announcement:true,hero:true,categories:true,products:true,rail:true,reviews:true,about:true,contact:true,footer:true},contact:{whatsapp:"",email:"",phone:"",address:"",instagram:"",facebook:""}
   };
   let themeDraft = JSON.parse(JSON.stringify(defaultTheme));
   const themeVal = id => $(id).value.trim();
@@ -228,12 +230,12 @@
       const [{data,error},{data:checkoutData,error:checkoutError}]=await Promise.all([supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),supabaseClient.from("site_settings").select("value").eq("key","checkout_settings").maybeSingle()]);
       if(error) throw error; if(checkoutError) throw checkoutError;
       const checkout=checkoutData?.value||{}; $("insideChattogramFee").value=checkout.inside_chattogram_fee??70; $("outsideChattogramFee").value=checkout.outside_chattogram_fee??150; $("deliveryNote").value=checkout.delivery_note||""; $("deliveryAdvanceAmount").value=checkout.delivery_advance_amount??100; $("bkashEnabled").checked=checkout.bkash_enabled===true; $("bkashNumber").value=checkout.bkash_number||""; $("bkashInstruction").value=checkout.bkash_instruction||"Send Money and use your Order ID as reference. The store will verify payment manually."; $("codEnabled").checked=checkout.cod_enabled!==false;
-      themeDraft={...defaultTheme,...(data?.value||{}),logoUrl:(data?.value?.logoUrl||data?.value?.logo||""),bannerUrl:(data?.value?.bannerUrl||""),colors:{...defaultTheme.colors,...(data?.value?.colors||{})},sections:{...defaultTheme.sections,...(data?.value?.sections||{})},contact:{...defaultTheme.contact,...(data?.value?.contact||{})}};
+      themeDraft={...defaultTheme,...(data?.value||{}),logoUrl:(data?.value?.logoUrl||data?.value?.logo||""),bannerUrl:(data?.value?.bannerUrl||""),railImageUrl:(data?.value?.railImageUrl||""),colors:{...defaultTheme.colors,...(data?.value?.colors||{}),bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},sections:{...defaultTheme.sections,...(data?.value?.sections||{})},reviews:Array.isArray(data?.value?.reviews)?data.value.reviews:defaultTheme.reviews,contact:{...defaultTheme.contact,...(data?.value?.contact||{})}};
       const set=(id,v)=>{if($(id)) $(id).value=v??"";};
       set("themeLogoText",themeDraft.logoText);set("themeAnnouncement",themeDraft.announcement);set("themeEyebrow",themeDraft.eyebrow);
-      set("themeHeroTitle",themeDraft.heroTitle);set("themeHeroHighlight",themeDraft.heroHighlight);set("themeHeroCopy",themeDraft.heroCopy);set("themeButtonText",themeDraft.buttonText);set("contactWhatsApp",themeDraft.contact.whatsapp);set("contactEmail",themeDraft.contact.email);set("contactPhone",themeDraft.contact.phone);set("contactAddress",themeDraft.contact.address);set("contactInstagram",themeDraft.contact.instagram);set("contactFacebook",themeDraft.contact.facebook);
+      set("themeHeroTitle",themeDraft.heroTitle);set("themeHeroHighlight",themeDraft.heroHighlight);set("themeHeroCopy",themeDraft.heroCopy);set("themeButtonText",themeDraft.buttonText);set("themeRailKicker",themeDraft.railKicker);set("themeRailTitle",themeDraft.railTitle);set("themeRailCopy",themeDraft.railCopy);[1,2,3].forEach(i=>{const r=themeDraft.reviews[i-1]||{};set("reviewName"+i,r.name||"");set("reviewText"+i,r.text||"");});set("contactWhatsApp",themeDraft.contact.whatsapp);set("contactEmail",themeDraft.contact.email);set("contactPhone",themeDraft.contact.phone);set("contactAddress",themeDraft.contact.address);set("contactInstagram",themeDraft.contact.instagram);set("contactFacebook",themeDraft.contact.facebook);
       set("themeAccent",themeDraft.colors.accent);set("themeBg",themeDraft.colors.bg);set("themeSurface",themeDraft.colors.surface);set("themeText",themeDraft.colors.text);set("themeMuted",themeDraft.colors.muted);set("themePreset",themeDraft.preset);
-      ["Announcement","Hero","Categories","Products","About","Contact","Footer"].forEach(n=>{const key=n.toLowerCase();$("toggle"+n).checked=themeDraft.sections[key]!==false;});
+      ["Announcement","Hero","Categories","Products","Rail","Reviews","About","Contact","Footer"].forEach(n=>{const key=n.toLowerCase();$("toggle"+n).checked=themeDraft.sections[key]!==false;});
       $("themeStatus").textContent="Saved settings loaded. Edit and publish when ready.";
     }catch(e){$("themeStatus").textContent="Could not load settings: "+e.message;}
   }
@@ -253,14 +255,16 @@
       if(!(await isAdmin()))throw new Error("Admin session expired. Sign in again.");
       const logo=await uploadThemeAsset($("themeLogoFile").files[0],"logo");
       const banner=await uploadThemeAsset($("themeBannerFile").files[0],"banner");
-      themeDraft={...themeDraft,logoText:themeVal("themeLogoText")||"MAN MODE",logoUrl:logo||themeDraft.logoUrl||"",bannerUrl:banner||themeDraft.bannerUrl||"",
+      const railImage=await uploadThemeAsset($("themeRailFile").files[0],"rail");
+      themeDraft={...themeDraft,logoText:themeVal("themeLogoText")||"MAN MODE",logoUrl:logo||themeDraft.logoUrl||"",bannerUrl:banner||themeDraft.bannerUrl||"",railImageUrl:railImage||themeDraft.railImageUrl||"",
+        railKicker:themeVal("themeRailKicker"),railTitle:themeVal("themeRailTitle"),railCopy:themeVal("themeRailCopy"),reviews:[1,2,3].map(i=>({name:themeVal("reviewName"+i),text:themeVal("reviewText"+i)})),
         announcement:themeVal("themeAnnouncement"),eyebrow:themeVal("themeEyebrow"),heroTitle:themeVal("themeHeroTitle"),heroHighlight:themeVal("themeHeroHighlight"),
         heroCopy:themeVal("themeHeroCopy"),buttonText:themeVal("themeButtonText"),preset:themeVal("themePreset"),
-        colors:{accent:themeVal("themeAccent"),bg:themeVal("themeBg"),surface:themeVal("themeSurface"),text:themeVal("themeText"),muted:themeVal("themeMuted")},
-        sections:{announcement:$("toggleAnnouncement").checked,hero:$("toggleHero").checked,categories:$("toggleCategories").checked,products:$("toggleProducts").checked,about:$("toggleAbout").checked,contact:$("toggleContact").checked,footer:$("toggleFooter").checked},contact:{whatsapp:themeVal("contactWhatsApp"),email:themeVal("contactEmail"),phone:themeVal("contactPhone"),address:themeVal("contactAddress"),instagram:themeVal("contactInstagram"),facebook:themeVal("contactFacebook")}};
+        colors:{accent:"#111111",bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666"},
+        sections:{announcement:$("toggleAnnouncement").checked,hero:$("toggleHero").checked,categories:$("toggleCategories").checked,products:$("toggleProducts").checked,rail:$("toggleRail").checked,reviews:$("toggleReviews").checked,about:$("toggleAbout").checked,contact:$("toggleContact").checked,footer:$("toggleFooter").checked},contact:{whatsapp:themeVal("contactWhatsApp"),email:themeVal("contactEmail"),phone:themeVal("contactPhone"),address:themeVal("contactAddress"),instagram:themeVal("contactInstagram"),facebook:themeVal("contactFacebook")}};
       const [{error},{error:checkoutSaveError}]=await Promise.all([supabaseClient.from("site_settings").upsert({key:"active_theme",value:themeDraft,updated_at:new Date().toISOString()},{onConflict:"key"}),supabaseClient.from("site_settings").upsert({key:"checkout_settings",value:{inside_chattogram_fee:Math.max(0,Number(themeVal("insideChattogramFee"))||70),outside_chattogram_fee:Math.max(0,Number(themeVal("outsideChattogramFee"))||150),delivery_note:themeVal("deliveryNote"),delivery_advance_amount:Math.max(0,Number(themeVal("deliveryAdvanceAmount"))||0),bkash_enabled:false,bkash_number:themeVal("bkashNumber"),bkash_instruction:themeVal("bkashInstruction"),cod_enabled:$("codEnabled").checked},updated_at:new Date().toISOString()},{onConflict:"key"})]);
       if(error)throw error; if(checkoutSaveError)throw checkoutSaveError;
-      $("themeLogoFile").value="";$("themeBannerFile").value="";
+      $("themeLogoFile").value="";$("themeBannerFile").value="";$("themeRailFile").value="";
       $("themeStatus").textContent="Published successfully. Open the live website and refresh to see your changes.";
       say("Website design settings published.");
     }catch(err){$("themeStatus").textContent="Save failed: "+err.message;}
@@ -270,7 +274,7 @@
   $("resetThemeBtn").addEventListener("click",()=>{themeDraft=JSON.parse(JSON.stringify(defaultTheme));$("themeLogoFile").value="";$("themeBannerFile").value="";loadThemeSettingsFromDefault();});
   function loadThemeSettingsFromDefault(){
     const d=defaultTheme;const set=(id,v)=>$(id).value=v;
-    set("themeLogoText",d.logoText);set("themeAnnouncement",d.announcement);set("themeEyebrow",d.eyebrow);set("themeHeroTitle",d.heroTitle);set("themeHeroHighlight",d.heroHighlight);set("themeHeroCopy",d.heroCopy);set("themeButtonText",d.buttonText);set("contactWhatsApp",d.contact.whatsapp);set("contactEmail",d.contact.email);set("contactPhone",d.contact.phone);set("contactAddress",d.contact.address);set("contactInstagram",d.contact.instagram);set("contactFacebook",d.contact.facebook);
+    set("themeLogoText",d.logoText);set("themeAnnouncement",d.announcement);set("themeEyebrow",d.eyebrow);set("themeHeroTitle",d.heroTitle);set("themeHeroHighlight",d.heroHighlight);set("themeHeroCopy",d.heroCopy);set("themeButtonText",d.buttonText);set("themeRailKicker",d.railKicker);set("themeRailTitle",d.railTitle);set("themeRailCopy",d.railCopy);[1,2,3].forEach(i=>{set("reviewName"+i,d.reviews[i-1].name);set("reviewText"+i,d.reviews[i-1].text);});set("contactWhatsApp",d.contact.whatsapp);set("contactEmail",d.contact.email);set("contactPhone",d.contact.phone);set("contactAddress",d.contact.address);set("contactInstagram",d.contact.instagram);set("contactFacebook",d.contact.facebook);
     set("themeAccent",d.colors.accent);set("themeBg",d.colors.bg);set("themeSurface",d.colors.surface);set("themeText",d.colors.text);set("themeMuted",d.colors.muted);set("themePreset",d.preset);
     Object.keys(d.sections).forEach(k=>$("toggle"+k[0].toUpperCase()+k.slice(1)).checked=d.sections[k]);
     $("themeStatus").textContent="Defaults loaded in the editor. Press SAVE & PUBLISH to apply them.";
