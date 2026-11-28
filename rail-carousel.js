@@ -29,8 +29,24 @@ document.addEventListener("DOMContentLoaded", async () => {
       theme=data?.value||{};
     }
   }catch(e){console.warn("ON THE RAIL settings unavailable",e);}
-  let products=Array.isArray(theme.railItems)&&theme.railItems.length?theme.railItems:defaults;
-  products=products.filter(p=>p&&p.image&&p.name).map(p=>({...p,sizes:Array.isArray(p.sizes)?p.sizes:["S","M","L","XL"]}));
+  let products=Array.isArray(theme.railItems)&&theme.railItems.length?theme.railItems:null;
+  // Prefer actual products already managed in the MAN MODE admin panel.
+  if(!products && typeof supabaseClient!=="undefined"){
+    try{
+      const {data,error}=await supabaseClient.from("products")
+        .select("id,name,price,image_url,sizes,active,stock,created_at")
+        .eq("active",true).order("created_at",{ascending:false}).limit(7);
+      if(!error && Array.isArray(data) && data.length){
+        products=data.filter(p=>p.image_url).map(p=>({
+          id:p.id,name:p.name,price:p.price,image:p.image_url,
+          sizes:Array.isArray(p.sizes)&&p.sizes.length?p.sizes:["S","M","L","XL"],
+          url:"product-detail.html?id="+encodeURIComponent(p.id)
+        }));
+      }
+    }catch(e){console.warn("ON THE RAIL product feed unavailable",e);}
+  }
+  products=(products||defaults).filter(p=>p&&p.image&&p.name)
+    .map(p=>({...p,sizes:Array.isArray(p.sizes)?p.sizes:["S","M","L","XL"]}));
   if(!products.length) products=defaults;
   const seconds=Math.max(2,Math.min(20,Number(theme.railAutoSlideSeconds)||4.2));
   const money=p=>p.price!==undefined&&p.price!==null&&String(p.price).trim()?String(p.price):"";
@@ -51,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     item.setAttribute("aria-label","Select "+p.name);
     const hangerWrap=document.createElement("div");hangerWrap.className="rail-hanger-wrap";hangerWrap.innerHTML=hanger;
     const imageWrap=document.createElement("div");imageWrap.className="rail-product-image";
-    const img=document.createElement("img");img.src=(String(p.image).startsWith("demo:")||String(p.image).includes("images.unsplash.com"))?demoGarment("demo:garment-"+(i+1)):p.image;img.alt=p.name;img.loading=i<4?"eager":"lazy";img.decoding="async";
+    const img=document.createElement("img");img.src=String(p.image).startsWith("demo:")?demoGarment("demo:garment-"+(i+1)):p.image;img.alt=p.name;img.loading=i<4?"eager":"lazy";img.decoding="async";
     img.onerror=()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=demoGarment("demo:garment-"+(i+1));}};
     imageWrap.append(img);
     const name=document.createElement("h3");name.textContent=p.name;
