@@ -255,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
         new Promise((_, reject) => setTimeout(() => reject(new Error("Catalogue request timed out.")), 7000))
       ]);
       if (result.error) throw result.error;
-      products = (result.data || []).map(normalizeProduct).filter(p => p.id && p.front);
+      products = (result.data || []).filter(p => { const type = String(p.category_name || p.category || p.product_type || p.type || "").toLowerCase(); const name = String(p.name || "").toLowerCase(); return !/(bottom|trouser|pant|jean|short|footwear|shoe|boot|loafer|mule|accessor|belt|bag)/.test(type + " " + name); }).map(normalizeProduct).filter(p => p.id && p.front);
       draw();
     } catch (error) {
       console.warn("MAN MODE ON THE RAIL could not load products:", error);
