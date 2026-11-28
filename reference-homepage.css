@@ -149,3 +149,27 @@
  .reference-film-shot{height:145px}
  .review-card{flex-basis:86%!important}
 }
+
+/* ON THE RAIL — per-garment layout aligned to the supplied reference recording */
+.on-rail-section{min-height:0!important;padding:46px 0 48px!important;overflow:hidden!important;background:#fff!important}
+.on-rail-heading{margin:0 0 54px!important;text-align:center!important}
+.on-rail-heading h2{font:500 11px/1.2 Manrope,Arial,sans-serif!important;letter-spacing:.7px!important;color:#777!important}
+.rail-products{display:flex!important;align-items:flex-start!important;gap:0!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 0 8px!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important}
+.rail-products:before{top:0!important;left:0!important;right:0!important;height:2px!important;background:#aaa!important}
+.rail-product{flex:0 0 33.3333%!important;width:33.3333%!important;max-width:33.3333%!important;min-width:0!important;padding:0 10px 6px!important;transform:none!important;opacity:1!important;scroll-snap-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+.rail-product.is-active{transform:none!important;opacity:1!important}
+.rail-hanger-wrap{height:30px!important;width:100%!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;z-index:1!important}
+.rail-hanger{display:block!important;width:min(100%,128px)!important;height:34px!important;max-width:128px!important}
+.rail-product-image{height:clamp(175px,30vw,285px)!important;width:100%!important;max-width:280px!important;margin:0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+.rail-product-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;filter:drop-shadow(0 5px 4px rgba(0,0,0,.12))!important}
+.rail-product h3{display:block!important;width:100%!important;margin:8px 0 12px!important;text-align:center!important;font:400 10px/1.35 Arial,sans-serif!important;color:#444!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.rail-product-price,.rail-sizes{display:none!important}
+.rail-item-action{width:100%!important;max-width:260px!important;min-height:34px!important;margin:0 auto!important;padding:3px 4px 3px 10px!important;border:1px solid #999!important;border-radius:24px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;background:#fff!important;color:#333!important}
+.rail-item-action-label{font:500 7px/1 Arial,sans-serif!important;letter-spacing:.35px!important;white-space:nowrap!important}
+.rail-item-sizes{display:flex!important;align-items:center!important;gap:3px!important;min-width:0!important}
+.rail-item-size{min-width:17px!important;height:21px!important;padding:0 3px!important;border:0!important;background:transparent!important;color:#777!important;font:400 7px Arial,sans-serif!important;cursor:pointer!important}
+.rail-item-size.is-selected{background:#eee!important;color:#111!important;border-radius:3px!important}
+.rail-item-arrow{width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:50%!important;background:#111!important;color:#fff!important;display:grid!important;place-items:center!important;font:400 15px Arial,sans-serif!important}
+.rail-carousel-controls,.rail-detail{display:none!important}
+@media(min-width:760px){.rail-product{flex-basis:25%!important;width:25%!important;max-width:25%!important}.rail-product-image{height:280px!important}.rail-item-action{max-width:280px!important}}
+@media(max-width:520px){.on-rail-section{padding:38px 0 40px!important}.on-rail-heading{margin-bottom:45px!important}.rail-product{flex-basis:66.6667%!important;width:66.6667%!important;max-width:66.6667%!important;padding-left:8px!important;padding-right:8px!important}.rail-product-image{height:clamp(205px,58vw,270px)!important}.rail-product h3{font-size:9px!important;margin:7px 0 10px!important}.rail-item-action{max-width:260px!important;min-height:32px!important}.rail-item-action-label{font-size:7px!important}.rail-item-size{font-size:7px!important}}
