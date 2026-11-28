@@ -3,8 +3,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   try{
     if(typeof supabaseClient==="undefined")return;
     const {data,error}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();
-    if(error||!data?.value)return;
-    const t=data.value,root=document.documentElement,sections=t.sections||{},contact=t.contact||{};
+    if(error)console.warn("MAN MODE theme settings unavailable:",error.message);
+    const t=data?.value||{},root=document.documentElement,sections=t.sections||{},contact=t.contact||{};
     const colors={bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"};
     const visibilityStyle=document.createElement("style");
     visibilityStyle.textContent=`
