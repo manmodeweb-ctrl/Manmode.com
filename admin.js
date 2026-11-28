@@ -218,7 +218,7 @@
     heroCopy:"A considered collection for the way you move through the world. Simple choices. Strong presence.",
     buttonText:"DISCOVER THE COLLECTION",
     railKicker:"THE MAN MODE EDIT",railTitle:"ON THE RAIL.",railCopy:"Everyday essentials, selected with intention.",
-    reviewsTitle:"WHAT CUSTOMERS SAY.",reviews:[{name:"MAN MODE CUSTOMER",text:"Great quality and a smooth shopping experience."},{name:"MAN MODE CUSTOMER",text:"Simple style, exactly what I was looking for."},{name:"MAN MODE CUSTOMER",text:"Good service and a collection worth coming back to."}],
+    reviewsTitle:"WORN & LOVED.",reviews:[],
     preset:"white",colors:{bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"},
     sections:{announcement:true,showcase:true,hero:true,categories:true,products:true,rail:true,reviews:true,about:true,contact:true,footer:true},contact:{whatsapp:"",email:"",phone:"",address:"",instagram:"",facebook:""}
   };
@@ -273,7 +273,7 @@
   $("resetThemeBtn").addEventListener("click",()=>{themeDraft=JSON.parse(JSON.stringify(defaultTheme));$("themeLogoFile").value="";$("themeBannerFile").value="";loadThemeSettingsFromDefault();});
   function loadThemeSettingsFromDefault(){
     const d=defaultTheme;const set=(id,v)=>$(id).value=v;
-    set("themeLogoText",d.logoText);set("themeAnnouncement",d.announcement);set("themeEyebrow",d.eyebrow);set("themeHeroTitle",d.heroTitle);set("themeHeroHighlight",d.heroHighlight);set("themeHeroCopy",d.heroCopy);set("themeButtonText",d.buttonText);set("themeRailKicker",d.railKicker);set("themeRailTitle",d.railTitle);set("themeRailCopy",d.railCopy);set("themeReviewsTitle",d.reviewsTitle);[1,2,3].forEach(i=>{set("reviewName"+i,d.reviews[i-1].name);set("reviewText"+i,d.reviews[i-1].text);});set("contactWhatsApp",d.contact.whatsapp);set("contactEmail",d.contact.email);set("contactPhone",d.contact.phone);set("contactAddress",d.contact.address);set("contactInstagram",d.contact.instagram);set("contactFacebook",d.contact.facebook);
+    set("themeLogoText",d.logoText);set("themeAnnouncement",d.announcement);set("themeEyebrow",d.eyebrow);set("themeHeroTitle",d.heroTitle);set("themeHeroHighlight",d.heroHighlight);set("themeHeroCopy",d.heroCopy);set("themeButtonText",d.buttonText);set("themeRailKicker",d.railKicker);set("themeRailTitle",d.railTitle);set("themeRailCopy",d.railCopy);set("themeReviewsTitle",d.reviewsTitle);[1,2,3].forEach(i=>{const r=d.reviews[i-1]||{};set("reviewName"+i,r.name||"");set("reviewText"+i,r.text||"");});set("contactWhatsApp",d.contact.whatsapp);set("contactEmail",d.contact.email);set("contactPhone",d.contact.phone);set("contactAddress",d.contact.address);set("contactInstagram",d.contact.instagram);set("contactFacebook",d.contact.facebook);
     set("themeAccent",d.colors.accent);set("themeBg",d.colors.bg);set("themeSurface",d.colors.surface);set("themeText",d.colors.text);set("themeMuted",d.colors.muted);set("themePreset",d.preset);
     Object.keys(d.sections).forEach(k=>$("toggle"+k[0].toUpperCase()+k.slice(1)).checked=d.sections[k]);
     $("themeStatus").textContent="Defaults loaded in the editor. Press SAVE & PUBLISH to apply them.";
