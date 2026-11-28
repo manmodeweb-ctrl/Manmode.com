@@ -207,7 +207,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     select(0, false);
     if (products.length) {
-      root.hidden = false;
       startAuto();
     } else {
       track.innerHTML = '<p class="rail-empty-state">ON THE RAIL products will appear here when active products with images are added.</p>';
