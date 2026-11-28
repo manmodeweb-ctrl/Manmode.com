@@ -232,3 +232,18 @@
   .reference-shop .shop-card-details h3 a{font-size:14px!important}
   .reference-shop .shop-card-price{font-size:13px!important}
 }
+
+
+/* MAN MODE homepage catalogue: exactly two products per row at every width. */
+.reference-shop .home-product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:28px 12px!important;
+}
+.reference-shop .shop-card{width:100%!important;min-width:0!important}
+.reference-shop .shop-card-image{width:100%!important;aspect-ratio:1/1.12!important;overflow:hidden!important}
+.reference-shop .shop-card-image img{width:100%!important;height:100%!important;object-fit:cover!important}
+@media(min-width:700px){
+  .reference-shop .home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:34px 22px!important}
+}
