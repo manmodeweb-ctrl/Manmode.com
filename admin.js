@@ -21,9 +21,14 @@
   }
   async function isAdmin() {
     const {data:{user},error} = await supabaseClient.auth.getUser();
-    if(error || !user) return false;
+    if(error) throw new Error("Could not verify the login session: " + error.message);
+    if(!user) return false;
     const {data,error:adminError} = await supabaseClient.from("admin_users").select("is_admin").eq("user_id",user.id).maybeSingle();
-    if(adminError || data?.is_admin !== true) return false;
+    if(adminError) {
+      const detail = adminError.code ? " ["+adminError.code+"]" : "";
+      throw new Error("Admin permission check failed"+detail+": "+adminError.message+". Check the Supabase admin_users table access policy; do not disable Row Level Security.");
+    }
+    if(data?.is_admin !== true) return false;
     state.user=user; return true;
   }
   let demoImageCleanupAttempted = false;
@@ -45,15 +50,20 @@
     if (removed > 0) say(removed + " old demo product image(s) removed. Current MAN MODE logo and banner were preserved.");
   }
   async function guard() {
-    if(!(await isAdmin())) { await supabaseClient.auth.signOut(); showLogin("Admin access is required for this page."); return false; }
-    showApp(); await refreshAll(); return true;
+    try {
+      if(!(await isAdmin())) { showLogin("This account is not listed as an administrator. Sign in with the authorized admin account."); return false; }
+      showApp(); await refreshAll(); return true;
+    } catch(error) {
+      showLogin(error.message);
+      return false;
+    }
   }
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault(); const btn=e.submitter; btn.disabled=true; $("loginStatus").textContent="Signing in…";
     try {
       const {error}=await supabaseClient.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
       if(error) throw error;
-      if(!(await isAdmin())) { await supabaseClient.auth.signOut(); throw new Error("Admin permission denied. This account is not registered as an administrator."); }
+      if(!(await isAdmin())) { await supabaseClient.auth.signOut(); throw new Error("This account is not registered as an administrator."); }
       showApp(); $("loginStatus").textContent=""; await refreshAll(); await cleanupOldDemoProductImages();
     } catch(error) { $("loginStatus").textContent=error.message; }
     finally { btn.disabled=false; }
