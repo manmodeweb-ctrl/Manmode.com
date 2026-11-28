@@ -173,3 +173,62 @@
 .rail-carousel-controls,.rail-detail{display:none!important}
 @media(min-width:760px){.rail-product{flex-basis:25%!important;width:25%!important;max-width:25%!important}.rail-product-image{height:280px!important}.rail-item-action{max-width:280px!important}}
 @media(max-width:520px){.on-rail-section{padding:38px 0 40px!important}.on-rail-heading{margin-bottom:45px!important}.rail-product{flex-basis:66.6667%!important;width:66.6667%!important;max-width:66.6667%!important;padding-left:8px!important;padding-right:8px!important}.rail-product-image{height:clamp(205px,58vw,270px)!important}.rail-product h3{font-size:9px!important;margin:7px 0 10px!important}.rail-item-action{max-width:260px!important;min-height:32px!important}.rail-item-action-label{font-size:7px!important}.rail-item-size{font-size:7px!important}}
+
+
+/* MAN MODE: product collection occupies the former editorial-film position.
+   Keep the catalogue in a clean two-column layout on phones and desktops. */
+.reference-shop{
+  display:block!important;
+  width:100%;
+  padding:44px 4.5% 58px!important;
+  margin:0!important;
+  background:#fff!important;
+  color:#111!important;
+}
+.reference-product-count{
+  margin:0 0 16px;
+  color:#666;
+  font:500 10px Manrope,sans-serif;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+}
+.reference-shop .products-status{margin:0 0 14px;color:#666;font-size:11px}
+.reference-shop .home-product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:24px 12px!important;
+}
+.reference-shop .shop-card{min-width:0!important;border:0!important;background:#fff!important}
+.reference-shop .shop-card-image{
+  width:100%;
+  height:auto!important;
+  aspect-ratio: .78;
+  overflow:hidden;
+  background:#f3f3f3!important;
+}
+.reference-shop .shop-card-image img{display:block;width:100%;height:100%;object-fit:cover}
+.reference-shop .shop-card-details{padding:9px 0!important}
+.reference-shop .shop-card-details h3,
+.reference-shop .shop-card-details h3 a{
+  color:#111!important;
+  font:600 12px/1.35 Manrope,sans-serif!important;
+}
+.reference-shop .shop-card-price{margin-top:4px;color:#666!important;font:400 11px Manrope,sans-serif!important}
+.reference-shop .reference-show-more{
+  display:block;
+  margin:28px auto 0;
+  padding:12px 24px;
+  border:1px solid #888;
+  background:#fff;
+  color:#111;
+  font:500 10px Manrope,sans-serif;
+  letter-spacing:.6px;
+}
+.reference-shop .reference-show-more[hidden]{display:none!important}
+@media(min-width:760px){
+  .reference-shop{padding:58px 6% 76px!important}
+  .reference-shop .home-product-grid{gap:32px 20px!important}
+  .reference-shop .shop-card-details h3,
+  .reference-shop .shop-card-details h3 a{font-size:14px!important}
+  .reference-shop .shop-card-price{font-size:13px!important}
+}
