@@ -30,6 +30,43 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-col
 .empty{padding:26px;color:#888;text-align:center}.quick-actions{display:flex;gap:8px;flex-wrap:wrap}.theme-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.theme-switches label{background:#0d0d0d;border:1px solid #333;padding:13px;border-radius:7px}.theme-switches input{accent-color:var(--gold);width:18px;height:18px}
 @media(max-width:850px){.admin-shell{grid-template-columns:1fr}.admin-side{padding:14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.side-label,.side-bottom{display:none}.admin-logo{padding:0 6px}.side-nav{display:flex;overflow:auto}.side-nav button{white-space:nowrap;padding:10px}.side-nav button span{width:auto;margin-right:5px}.admin-main{padding:22px 14px 45px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.view-head{align-items:start;flex-direction:column}.topbar{align-items:start;flex-direction:column}}
+
+/* MAN MODE white storefront-aligned Admin Studio refresh */
+:root{--bg:#fff;--panel:#fff;--line:#e5e5e5;--text:#111;--muted:#666;--gold:#111}
+html,body{background:#fff!important;color:#111!important}
+.admin-shell{background:#fff!important;color:#111!important}
+.admin-side{background:#fff!important;border-right:1px solid #e5e5e5!important}
+.admin-logo,.admin-logo span{color:#111!important}
+.side-label,.kicker{color:#777!important}
+.side-nav button{color:#444!important;border-radius:7px}
+.side-nav button.active,.side-nav button:hover{background:#f1f1f1!important;color:#111!important}
+.side-nav button.active span{color:#111!important}
+.admin-main{background:#fff!important}
+.topbar{border-color:#e5e5e5!important}
+.topbar h1,.view-head h2,.panel h3,.stat strong{color:#111!important}
+.user-chip{color:#444!important;border-color:#ddd!important}
+.stat,.panel{background:#fff!important;border:1px solid #e5e5e5!important;border-radius:10px!important;box-shadow:0 3px 14px rgba(0,0,0,.035)}
+.stat p,.muted,.field label{color:#666!important}
+.stat small{color:#555!important}
+input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #d5d5d5!important;border-radius:6px!important}
+input::placeholder,textarea::placeholder{color:#999!important}
+input:focus,select:focus,textarea:focus{outline:1px solid #111!important;border-color:#111!important}
+.btn{background:#fff!important;color:#111!important;border:1px solid #bbb!important;border-radius:6px!important}
+.btn.primary{background:#111!important;color:#fff!important;border-color:#111!important}
+.btn.danger{color:#a11!important}
+th,td{border-color:#eee!important;color:#222!important}
+th{color:#777!important}
+.product-cell img{background:#f2f2f2!important}
+.pill{background:#eee!important;color:#111!important}
+.pill.off{background:#fceeee!important;color:#9b2222!important}
+#loginGate{background:#fff!important;border:1px solid #e5e5e5!important;box-shadow:0 12px 40px rgba(0,0,0,.06)}
+#loginGate h1{color:#111!important}
+#loginStatus,#notice,#themeStatus,#productStatus{color:#555!important}
+.empty{color:#777!important}
+.theme-switches label{background:#fafafa!important;border:1px solid #e5e5e5!important;color:#222!important}
+.theme-switches input{accent-color:#111!important}
+@media(max-width:850px){.admin-side{border-bottom:1px solid #e5e5e5!important}.side-nav button{background:#fafafa}.side-nav button.active{background:#111!important;color:#fff!important}}
+
 </style>
 </head>
 <body>
@@ -94,5 +131,5 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-col
 
 <p id="notice" role="status" aria-live="polite"></p>
 </main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js?v=rail-admin-demo-20261128-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js?v=studio-refresh-20261129-2"></script>
 </body></html>
