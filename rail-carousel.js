@@ -74,7 +74,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const price=document.createElement("p");price.className="rail-product-price";price.textContent=money(p);
     const sizes=document.createElement("div");sizes.className="rail-sizes";
     p.sizes.forEach(s=>{const chip=document.createElement("span");chip.className="rail-size";chip.textContent=s;sizes.append(chip);});
-    item.append(hangerWrap,imageWrap,name,price,sizes);track.append(item);
+    const railAction=document.createElement("div");railAction.className="rail-item-action";
+    const actionLabel=document.createElement("span");actionLabel.className="rail-item-action-label";actionLabel.textContent="SEE AVAILABILITY";
+    const sizeChoices=document.createElement("div");sizeChoices.className="rail-item-sizes";
+    p.sizes.forEach(size=>{const chip=document.createElement("button");chip.type="button";chip.className="rail-item-size";chip.textContent=size;chip.addEventListener("click",e=>{e.stopPropagation();sizeChoices.querySelectorAll("button").forEach(x=>x.classList.toggle("is-selected",x===chip));});sizeChoices.append(chip);});
+    const actionArrow=document.createElement("a");actionArrow.className="rail-item-arrow";actionArrow.href=p.url||"products.html";actionArrow.setAttribute("aria-label","View "+p.name);actionArrow.textContent="→";
+    railAction.append(actionLabel,sizeChoices,actionArrow);
+    item.append(hangerWrap,imageWrap,name,price,sizes,railAction);track.append(item);
   });
 
   let active=0,timer=null,selectedSize="";
