@@ -13,24 +13,32 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=studio-carousel-final-20261128">
   <style>
-    /* ON THE RAIL — reference-inspired white studio rail carousel */
-    .on-rail-section{background:#fff!important;color:#111!important;padding:58px 0 42px!important;overflow:hidden;border-bottom:1px solid #eee}
-    .on-rail-heading{text-align:center;margin:0 0 18px!important}
+    /* ON THE RAIL — single-garment hanger rail, isolated to this section */
+    .on-rail-section{background:#fff!important;color:#111!important;padding:34px 0 42px!important;overflow:hidden;border-bottom:1px solid #eee}
+    .on-rail-heading{text-align:center;margin:0 0 16px!important}
     .on-rail-heading .eyebrow{display:none}
-    .on-rail-heading h2{font:500 19px Manrope,sans-serif!important;letter-spacing:1.8px!important;color:#666!important}
-    .rail-products{position:relative;display:flex!important;align-items:flex-end;gap:0!important;overflow-x:auto!important;overflow-y:hidden;padding:28px 0 12px!important;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-top:7px solid #d6d6d6;max-width:none!important}
+    .on-rail-heading h2{font:500 17px Manrope,sans-serif!important;letter-spacing:2px!important;color:#555!important}
+    .rail-products{position:relative;display:flex!important;align-items:stretch;gap:0!important;overflow-x:auto!important;overflow-y:hidden;padding:35px 0 8px!important;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-top:2px solid #aaa;max-width:none!important}
     .rail-products::-webkit-scrollbar{display:none}
-    .rail-product{flex:0 0 25%!important;max-width:25%;scroll-snap-align:center;text-align:center!important;padding:0 8px 4px;position:relative}
-    .rail-product-image{height:clamp(245px,34vw,390px)!important;background:#fff!important;display:flex!important;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
-    .rail-product-image:before{content:"";position:absolute;top:-28px;left:50%;width:2px;height:27px;background:#777;transform:translateX(-50%)}
-    .rail-product-image:after{content:"";position:absolute;top:-35px;left:calc(50% - 7px);width:14px;height:12px;border:2px solid #777;border-bottom:0;border-radius:10px 10px 0 0}
-    .rail-product-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom;filter:drop-shadow(0 5px 3px rgba(0,0,0,.12))}
-    .rail-product h3{font:500 13px Manrope,sans-serif!important;color:#333!important;margin:14px 0 4px!important}
-    .rail-product-price,.rail-sizes,.rail-availability{display:none!important}
-    .rail-carousel-controls{display:flex;justify-content:center;align-items:center;gap:18px;margin:0 auto 4px;color:#555;font:600 10px Manrope,sans-serif;letter-spacing:1px}
-    .rail-carousel-controls button{width:32px;height:32px;border:1px solid #bbb;border-radius:50%;background:#fff;color:#111;font-size:18px;cursor:pointer}
-    .rail-demo-note{text-align:center;color:#999;font:700 8px Manrope,sans-serif;letter-spacing:1.4px;margin-top:8px}
-    @media(max-width:700px){.on-rail-section{padding:42px 0 30px!important}.on-rail-heading h2{font-size:16px!important}.rail-products{border-top-width:6px;padding-top:26px!important}.rail-product{flex-basis:50%!important;max-width:50%;padding:0 5px}.rail-product-image{height:clamp(230px,70vw,310px)!important}.rail-product h3{font-size:11px!important}.rail-carousel-controls{margin-bottom:2px}}
+    .rail-product{flex:0 0 100%!important;max-width:100%;scroll-snap-align:center;text-align:center!important;padding:0 12px 5px;position:relative;cursor:pointer}
+    .rail-product-image{height:clamp(210px,55vw,330px)!important;max-width:440px;margin:0 auto;background:#fff!important;display:flex!important;align-items:center;justify-content:center;overflow:visible;position:relative}
+    .rail-product-image:before{content:"";position:absolute;top:-35px;left:50%;width:1px;height:26px;background:#555;transform:translateX(-50%)}
+    .rail-product-image:after{content:"";position:absolute;top:-43px;left:calc(50% - 7px);width:14px;height:11px;border:1.5px solid #555;border-bottom:0;border-radius:10px 10px 0 0}
+    .rail-product-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center;filter:drop-shadow(0 5px 4px rgba(0,0,0,.12))}
+    .rail-product h3{font:500 13px Manrope,sans-serif!important;color:#333!important;margin:7px 0 3px!important}
+    .rail-product-price{display:none!important}
+    .rail-product.is-active .rail-product-image{outline:0}
+    .rail-carousel-controls{display:flex;justify-content:center;align-items:center;gap:18px;margin:0 auto 5px;color:#555;font:600 10px Manrope,sans-serif;letter-spacing:1px}
+    .rail-carousel-controls button{width:30px;height:30px;border:1px solid #bbb;border-radius:50%;background:#fff;color:#111;font-size:17px;cursor:pointer}
+    .rail-detail{max-width:520px;margin:12px auto 0;padding:0 18px;text-align:center;color:#111}
+    .rail-detail-name{font:600 14px Manrope,sans-serif;margin-bottom:4px}
+    .rail-detail-price{font:500 13px Manrope,sans-serif;color:#555;margin-bottom:10px}
+    .rail-detail-sizes{display:flex;justify-content:center;gap:8px;margin:8px 0 13px}
+    .rail-detail-size{min-width:34px;padding:5px 8px;border:1px solid #bbb;background:#fff;color:#111;font:600 10px Manrope,sans-serif;cursor:pointer}
+    .rail-detail-size[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+    .rail-availability{display:inline-flex!important;align-items:center;justify-content:center;gap:18px;padding:9px 20px;border:1px solid #111;border-radius:30px;color:#111!important;background:#fff;font:700 9px Manrope,sans-serif;letter-spacing:1.2px}
+    .rail-demo-note{text-align:center;color:#aaa;font:700 8px Manrope,sans-serif;letter-spacing:1.2px;margin-top:12px}
+    @media(min-width:700px){.rail-product{flex-basis:50%!important;max-width:50%}.rail-product-image{height:300px!important}}
   </style>
 
 </head>
@@ -79,8 +87,14 @@
 
     <section class="on-rail-section" id="on-the-rail" data-theme-rail aria-label="On the Rail collection">
       <div class="on-rail-heading"><p class="eyebrow" data-rail-kicker>THE MAN MODE EDIT</p><h2 data-rail-title>ON THE RAIL</h2></div>
-      <div class="rail-carousel-controls"><button type="button" data-rail-prev aria-label="Previous products">←</button><span data-rail-count>01 / 04</span><button type="button" data-rail-next aria-label="Next products">→</button></div>
       <div class="rail-products" data-rail-products aria-live="polite"></div>
+      <div class="rail-carousel-controls"><button type="button" data-rail-prev aria-label="Previous garment">←</button><span data-rail-count>01 / 04</span><button type="button" data-rail-next aria-label="Next garment">→</button></div>
+      <div class="rail-detail" data-rail-detail aria-live="polite">
+        <p class="rail-detail-name" data-rail-detail-name>Select a garment</p>
+        <p class="rail-detail-price" data-rail-detail-price></p>
+        <div class="rail-detail-sizes" data-rail-detail-sizes></div>
+        <a class="rail-availability" data-rail-availability href="products.html">SEE AVAILABILITY <span>→</span></a>
+      </div>
       <p class="rail-demo-note">DEMO PREVIEW · SAMPLE PRODUCTS</p>
     </section>
 
@@ -173,7 +187,7 @@
   <script src="home-products.js?v=buy-now-fix-20261118"></script>
   <script src="demo-home.js?v=autoslide-20261128"></script>
   <script src="home-slider.js?v=featured-demo-20261128-2"></script>
-  <script src="rail-carousel.js?v=rail-reference-20261128-1"></script>
+  <script src="rail-carousel.js?v=rail-single-hanger-20261128-2"></script>
 
 </body>
 </html>
