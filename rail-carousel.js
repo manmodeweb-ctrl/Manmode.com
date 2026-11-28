@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const palettes=[["#d8d1c5","#b9ad9c"],["#242424","#555"],["#b7c5ce","#7d929f"],["#8b6d57","#634a3a"],["#e6e0d4","#c9c0b2"],["#59665b","#37473d"],["#d0c6b8","#a99b89"]];
     const [fabric,shade]=palettes[(Number(String(seed).match(/\d+/)?.[0]||1)-1)%palettes.length];
     const pattern=Number(String(seed).match(/\d+/)?.[0]||1)%3===0?'<path d="M54 92h52M54 108h52M54 124h52M54 140h52" stroke="#ffffff" stroke-opacity=".48" stroke-width="3"/>':'';
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220"><path d="M80 8c-8 0-10 10-5 15 2 2 6 2 8 0 4-4 2-11-3-12" fill="none" stroke="#777" stroke-width="2"/><path d="M80 24 18 49l20 33 17-9v119h50V73l17 9 20-33-62-25Z" fill="'+fabric+'" stroke="'+shade+'" stroke-width="2.5" stroke-linejoin="round"/><path d="m62 29 18 21 18-21M80 50v142" fill="none" stroke="'+shade+'" stroke-width="2.2"/><path d="M80 50 68 31M80 50l12-19" fill="none" stroke="'+shade+'" stroke-width="2"/>'+pattern+'<g fill="'+shade+'"><circle cx="80" cy="75" r="2.2"/><circle cx="80" cy="94" r="2.2"/><circle cx="80" cy="113" r="2.2"/><circle cx="80" cy="132" r="2.2"/></g></svg>';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220"><path d="M80 0 18 25l20 33 17-9v119h50V49l17 9 20-33L80 0Z" fill="'+fabric+'" stroke="'+shade+'" stroke-width="2.5" stroke-linejoin="round"/><path d="m62 5 18 20 18-20M80 25v167" fill="none" stroke="'+shade+'" stroke-width="2.2"/><path d="M80 25 68 5M80 25 92 5" fill="none" stroke="'+shade+'" stroke-width="2"/>'+pattern+'<g fill="'+shade+'"><circle cx="80" cy="75" r="2.2"/><circle cx="80" cy="94" r="2.2"/><circle cx="80" cy="113" r="2.2"/><circle cx="80" cy="132" r="2.2"/></g></svg>';
     return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
   }
   track.replaceChildren();
@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     item.setAttribute("aria-label","Select "+p.name);
     const hangerWrap=document.createElement("div");hangerWrap.className="rail-hanger-wrap";hangerWrap.innerHTML=hanger;
     const imageWrap=document.createElement("div");imageWrap.className="rail-product-image";
-    const img=document.createElement("img");img.src=String(p.image).startsWith("demo:")?demoGarment(p.image):p.image;img.alt=p.name;img.loading=i<4?"eager":"lazy";img.decoding="async";
+    const img=document.createElement("img");img.src=(String(p.image).startsWith("demo:")||String(p.image).includes("images.unsplash.com"))?demoGarment("demo:garment-"+(i+1)):p.image;img.alt=p.name;img.loading=i<4?"eager":"lazy";img.decoding="async";
     img.onerror=()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=demoGarment("demo:garment-"+(i+1));}};
     imageWrap.append(img);
     const name=document.createElement("h3");name.textContent=p.name;
