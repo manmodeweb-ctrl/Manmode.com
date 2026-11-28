@@ -32,30 +32,13 @@ document.addEventListener("DOMContentLoaded", () => {
     showcase.querySelector("[data-showcase-next]").onclick=()=>{current=(current+1)%demoItems.length;render();};
     render();
 
-    // Auto-advance every 5 seconds; pause while the visitor interacts or leaves the tab.
-    let autoSlideTimer = null;
-    const startAutoSlide = () => {
-      if (autoSlideTimer !== null || document.hidden) return;
-      autoSlideTimer = window.setInterval(() => {
-        current = (current + 1) % demoItems.length;
-        render();
-      }, 5000);
-    };
-    const stopAutoSlide = () => {
-      if (autoSlideTimer !== null) {
-        window.clearInterval(autoSlideTimer);
-        autoSlideTimer = null;
-      }
-    };
-    showcase.addEventListener("mouseenter", stopAutoSlide);
-    showcase.addEventListener("mouseleave", startAutoSlide);
-    showcase.addEventListener("focusin", stopAutoSlide);
-    showcase.addEventListener("focusout", startAutoSlide);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopAutoSlide();
-      else startAutoSlide();
-    });
-    startAutoSlide();
+    // Always auto-advance every 5 seconds, including on touch devices.
+    // Manual controls remain available and do not disable autoplay.
+    window.setInterval(() => {
+      if (document.hidden) return;
+      current = (current + 1) % demoItems.length;
+      render();
+    }, 5000);
   }
   const rail=document.querySelector("[data-rail-products]");
   if(rail && !rail.children.length){
