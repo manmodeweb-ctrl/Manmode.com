@@ -110,6 +110,21 @@ document.addEventListener("DOMContentLoaded",async()=>{
       rows.forEach(([label,value,url])=>{const a=document.createElement("a");a.className="contact-detail";a.textContent=label+": "+(value||"Add "+label+" in Admin");a.href=url||"admin.html";if(label==="WhatsApp"&&url)a.target="_blank";list.appendChild(a);});
       if(link){if(contact.email){link.href="mailto:"+contact.email;link.textContent="EMAIL THE STORE ↗";}else if(contact.whatsapp){link.href="https://wa.me/"+contact.whatsapp.replace(/[^0-9]/g,"");link.target="_blank";link.textContent="CHAT ON WHATSAPP ↗";}else{link.href="admin.html";link.textContent="ADD CONTACT DETAILS IN ADMIN ↗";}}
     }
+    const footerContact=document.querySelector("[data-footer-contact]");
+    if(footerContact){
+      footerContact.replaceChildren();
+      const entries=[
+        ["Email",contact.email,contact.email?"mailto:"+contact.email:""],
+        ["Phone",contact.phone,contact.phone?"tel:"+contact.phone.replace(/[^0-9+]/g,""):""],
+        ["WhatsApp",contact.whatsapp,contact.whatsapp?"https://wa.me/"+contact.whatsapp.replace(/[^0-9]/g,""):""]
+      ];
+      entries.filter(([,value])=>String(value||"").trim()).forEach(([label,value,url])=>{
+        const a=document.createElement("a");a.textContent=label+": "+value;a.href=url;
+        if(label==="WhatsApp"){a.target="_blank";a.rel="noopener";}
+        footerContact.append(a);
+      });
+      if(!footerContact.children.length){const p=document.createElement("p");p.textContent="Contact details will be updated soon.";footerContact.append(p);}
+    }
     const footer=document.querySelector(".site-footer");
     if(footer){let social=footer.querySelector(".footer-socials");if(!social){social=document.createElement("div");social.className="footer-socials";footer.appendChild(social);}social.replaceChildren();
       [["Instagram",contact.instagram],["Facebook",contact.facebook]].forEach(([label,url])=>{const a=document.createElement("a");a.textContent=url?label:"Add "+label+" URL in Admin";a.href=url||"admin.html";if(url){a.target="_blank";a.rel="noopener";}social.appendChild(a);});
