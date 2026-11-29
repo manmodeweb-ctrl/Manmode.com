@@ -50,17 +50,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
       .showcase-image-link{display:block;height:min(58vw,560px);min-height:300px;background:#f5f5f5;overflow:hidden}.showcase-image-link img{width:100%;height:100%;object-fit:contain;display:block}
       .showcase-arrow{width:38px;height:38px;border:1px solid #aaa;border-radius:50%;background:#fff;color:#111;font-size:20px;cursor:pointer}
       .showcase-caption{padding-top:15px}.showcase-caption p{font-size:9px;letter-spacing:2px;color:#777}.showcase-caption h2{font:700 17px Manrope,sans-serif;margin:5px 0;color:#111}.showcase-caption span{font-size:12px;color:#111}
-      .on-rail-section{padding:75px 6%;background:#fff;color:#111;overflow:hidden}.on-rail-heading{text-align:center;margin-bottom:30px}.on-rail-heading h2{font:800 clamp(30px,5vw,48px) Manrope,sans-serif;letter-spacing:-2px}.on-rail-heading>p:last-child{font-size:12px;color:#666;margin-top:8px}
-      .rail-products{display:flex;gap:22px;overflow-x:auto;padding:10px 4px 22px;scroll-snap-type:x mandatory}.rail-product{flex:0 0 min(270px,72vw);scroll-snap-align:center;text-align:center}
-      .rail-product-image{height:300px;background:#f4f4f4;display:block;overflow:hidden}.rail-product-image img{width:100%;height:100%;object-fit:contain;display:block}
-      .rail-product h3{font:600 13px Manrope,sans-serif;margin:14px 0 5px;color:#111}.rail-product-price{font-size:12px;color:#555}
-      .rail-sizes{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:13px 0}.rail-size{border:1px solid #bbb;padding:5px 8px;font-size:9px;color:#111}
-      .rail-availability{display:inline-flex;align-items:center;gap:12px;border:1px solid #111;border-radius:24px;padding:7px 8px 7px 15px;background:#fff;color:#111;font-size:9px;font-weight:800;letter-spacing:.7px}
-      .rail-availability span{display:inline-grid;place-items:center;width:25px;height:25px;background:#111;color:#fff;border-radius:50%;font-size:15px}
       .customer-reviews{padding:90px 7%;background:#fff;color:#111}.reviews-heading{text-align:center;margin-bottom:35px}.reviews-heading h2{font:800 clamp(28px,4vw,46px) Manrope,sans-serif;letter-spacing:-1.5px}
       .reviews-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.review-card{padding:25px;border:1px solid #ddd;background:#fff}
       .review-card span{letter-spacing:2px;font-size:12px}.review-card p{margin:16px 0;color:#444;font-size:13px;line-height:1.8}.review-card strong{font-size:10px;letter-spacing:1px}
-      @media(max-width:700px){.showcase-stage{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}.showcase-image-link{min-height:290px;height:105vw}.showcase-arrow{width:29px;height:29px;font-size:16px}.on-rail-section{padding:60px 5%}.rail-product-image{height:260px}.reviews-grid{grid-template-columns:1fr}.customer-reviews{padding:65px 5%}}
+      @media(max-width:700px){.showcase-stage{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}.showcase-image-link{min-height:290px;height:105vw}.showcase-arrow{width:29px;height:29px;font-size:16px}.reviews-grid{grid-template-columns:1fr}.customer-reviews{padding:65px 5%}}
     `;
     visibilityStyle.textContent += `
       /* Compact paired studio slider: no oversized standalone hero/model image. */
@@ -130,9 +123,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
       [["Instagram",contact.instagram],["Facebook",contact.facebook]].forEach(([label,url])=>{const a=document.createElement("a");a.textContent=url?label:"Add "+label+" URL in Admin";a.href=url||"admin.html";if(url){a.target="_blank";a.rel="noopener";}social.appendChild(a);});
       if(contact.address){const p=document.createElement("p");p.className="footer-address";p.textContent=contact.address;social.appendChild(p);}
     }
-    const rail=document.querySelector("[data-theme-rail]");
-    if(rail){const setText=(s,v)=>{const el=rail.querySelector(s);if(el&&v!==undefined)el.textContent=v;};setText("[data-rail-kicker]",t.railKicker||"THE MAN MODE EDIT");setText("[data-rail-title]",t.railTitle||"ON THE RAIL.");setText("[data-rail-copy]",t.railCopy||"Everyday essentials, selected with intention.");}
-    // ON THE RAIL is rendered only by rail-carousel.js to avoid competing DOM updates.
 
     const reviews=document.querySelector("[data-theme-reviews]");
     if(reviews){const heading=reviews.querySelector("[data-reviews-title]");if(heading&&t.reviewsTitle)heading.textContent=t.reviewsTitle;const grid=reviews.querySelector("[data-reviews-grid]");if(grid&&Array.isArray(t.reviews)){const valid=t.reviews.filter(r=>r&&String(r.text||"").trim()).slice(0,8);grid.replaceChildren();if(!valid.length){const empty=document.createElement("p");empty.className="review-empty";empty.textContent="Customer feedback will appear here.";grid.append(empty);}valid.forEach(r=>{const card=document.createElement("article");card.className="review-card";const stars=document.createElement("span");stars.textContent="★★★★★";const quote=document.createElement("p");quote.textContent=r.text;const name=document.createElement("strong");name.textContent=r.name||"MAN MODE CUSTOMER";card.append(stars,quote,name);grid.append(card);});}}
@@ -145,7 +135,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     hide(".announcement","announcement");hide(".hero","hero");
     hide(".category-strip,.shop-home .section-heading:first-child","categories");
     hide(".product-section-heading,.products-status,.home-product-grid","products");
-    hide("[data-theme-showcase]","showcase");hide("[data-theme-rail]","rail");hide("[data-theme-reviews]","reviews");
+    hide("[data-theme-showcase]","showcase");hide("[data-theme-reviews]","reviews");
     hide(".brand-story","about");hide(".contact-strip","contact");hide(".site-footer","footer");
   }catch(e){console.warn("MAN MODE theme could not be loaded",e);}
 });
