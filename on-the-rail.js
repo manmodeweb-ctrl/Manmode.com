@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(typeof supabaseClient!=="undefined"){
       const [{data:settings},{data:products}]=await Promise.all([
         supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),
-        supabaseClient.from("products").select("id,name,price,image_url,sizes,active").eq("active",true).order("created_at",{ascending:false})
+        supabaseClient.from("products").select("id,name,price,image_url,rail_image_url,sizes,active").eq("active",true).order("created_at",{ascending:false})
       ]);
       const theme=settings?.value||{};
       if(theme.sections?.rail===false){section.hidden=true;return;}
@@ -22,18 +22,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       activeProducts=Array.isArray(products)?products.filter(p=>p.image_url):[];
       // Ignore the previous gallery-image rail configuration: it contained generic
       // gallery photos rather than product records. Prefer real active catalogue items.
-      items=activeProducts.map(p=>({...p,image:p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
+      items=activeProducts.map(p=>({...p,image:p.rail_image_url||p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
   if(!items.length){
-    // Temporary demo garments inspired by the supplied reference video.
-    // These are placeholders until real catalogue products are added in Admin.
-    items=[
-      {name:"Classic Beige Shirt",price:2390,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Embroidered White Shirt",price:2190,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Navy Classic Shirt",price:2490,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Striped Knit Polo",price:1890,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1627225924765-552d49cf47ad?auto=format&fit=crop&w=700&q=85",url:"products.html"}
-    ];
+    track.innerHTML="<p class=\"rail-empty\">No active products yet. Add a product in Admin to display it here.</p>";
   }
   const render=()=>{
     track.replaceChildren();
