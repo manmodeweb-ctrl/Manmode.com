@@ -158,12 +158,26 @@
     $("productStatus").textContent="Choose a new image only if you want to replace the current one.";
     $("productEditor").scrollIntoView({behavior:"smooth"});
   }
-  async function uploadImage(file) {
+  let railBackgroundPipelinePromise = null;
+  async function removeProductBackground(file) {
+    if(!railBackgroundPipelinePromise) {
+      railBackgroundPipelinePromise = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2")
+        .then(({pipeline}) => pipeline("background-removal", "Xenova/modnet", {dtype:"fp32"}))
+        .catch(error => { railBackgroundPipelinePromise=null; throw error; });
+    }
+    const segmenter = await railBackgroundPipelinePromise;
+    const output = await segmenter(file);
+    const png = await output[0].toBlob();
+    if(!png || png.type!=="image/png") throw new Error("Transparent PNG could not be created.");
+    return new File([png], file.name.replace(/\.[^.]+$/,"") + "-rail.png", {type:"image/png"});
+  }
+  async function uploadImage(file, suffix="") {
     if(!file) return null;
     if(!file.type.startsWith("image/")) throw new Error("Please select a valid image file.");
     if(file.size>8*1024*1024) throw new Error("Image must be smaller than 8 MB.");
-    const path=state.user.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const {error}=await supabaseClient.storage.from("product-images").upload(path,file,{upsert:false});
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=state.user.id+"/"+Date.now()+"-"+suffix+safeName;
+    const {error}=await supabaseClient.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
     if(error) throw error;
     return supabaseClient.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
@@ -172,11 +186,25 @@
     try {
       if(!(await isAdmin())) throw new Error("Admin session expired. Please sign in again.");
       const id=$("productId").value, old=state.products.find(p=>p.id===id);
-      const uploaded=await uploadImage($("productImage").files[0]);
-      const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null};
+      const selectedImage=$("productImage").files[0];
+      let uploaded=null, railUploaded=null, railWarning="";
+      if(selectedImage){
+        $("productStatus").textContent="Uploading original product photo…";
+        uploaded=await uploadImage(selectedImage,"original-");
+        try{
+          $("productStatus").textContent="Removing background on this device… first use may take a little longer.";
+          const transparentFile=await removeProductBackground(selectedImage);
+          $("productStatus").textContent="Saving transparent rail image…";
+          railUploaded=await uploadImage(transparentFile,"rail-");
+        }catch(bgError){
+          console.warn("MAN MODE rail background removal failed",bgError);
+          railWarning=" Original photo saved; transparent rail cutout could not be generated on this device. You can retry by editing the product and uploading the image again.";
+        }
+      }
+      const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null,rail_image_url:railUploaded||old?.rail_image_url||null};
       const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
       if(result.error) throw result.error;
-      $("productStatus").textContent=id?"Product updated successfully.":"Product added successfully.";
+      $("productStatus").textContent=(id?"Product updated successfully.":"Product added successfully.")+railWarning;
       resetProductForm(); $("productEditor").hidden=true; await refreshAll();
     } catch(error) { fail($("productStatus"),error); }
     finally {btn.disabled=false;}
