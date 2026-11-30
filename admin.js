@@ -144,7 +144,7 @@
   }
   $("productSearch").addEventListener("input",renderProducts); $("productFilter").addEventListener("change",renderProducts);
   function resetProductForm() {
-    $("productForm").reset(); $("productId").value=""; $("productStock").value=0; $("productSizes").value=""; $("productColors").value=""; $("productActive").checked=true;
+    $("productForm").reset(); $("productId").value=""; $("productStock").value=0; $("productRailImage").value=""; $("productSizes").value=""; $("productColors").value=""; $("productActive").checked=true;
     $("productEditorTitle").textContent="Add product"; $("saveProductBtn").textContent="Save product"; $("productStatus").textContent="";
   }
   $("newProductBtn").addEventListener("click",()=>{$("productEditor").hidden=false;resetProductForm();$("productEditor").scrollIntoView({behavior:"smooth"});});
@@ -173,7 +173,8 @@
       if(!(await isAdmin())) throw new Error("Admin session expired. Please sign in again.");
       const id=$("productId").value, old=state.products.find(p=>p.id===id);
       const uploaded=await uploadImage($("productImage").files[0]);
-      const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null};
+      const railUploaded=await uploadImage($("productRailImage").files[0]);
+      const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null,rail_image_url:railUploaded||old?.rail_image_url||null};
       const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
       if(result.error) throw result.error;
       $("productStatus").textContent=id?"Product updated successfully.":"Product added successfully.";
