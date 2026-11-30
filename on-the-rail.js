@@ -21,7 +21,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   const hangerMarkup='<svg viewBox="0 0 180 112" role="presentation" aria-hidden="true"><path d="M90 5 C76 5 78 28 88 32 C92 34 96 29 94 24 C92 20 88 21 87 24"/><path d="M90 33 L13 91 Q90 105 167 91 L90 33"/><path class="hanger-highlight" d="M90 7 C80 8 81 25 88 29 M90 37 L20 89 M90 37 L160 89"/></svg>';
   const cards=()=>[...track.querySelectorAll(".rail-item")];
   const currentIndex=()=>{const list=cards();if(!list.length)return 0;const center=viewport.scrollLeft+viewport.clientWidth/2;return list.reduce((best,el,i)=>Math.abs(el.offsetLeft+el.offsetWidth/2-center)<Math.abs(list[best].offsetLeft+list[best].offsetWidth/2-center)?i:best,0);};
-  const updateCount=()=>{$("[data-rail-count]").textContent=String(currentIndex()+1).padStart(2,"0")+" / "+String(cards().length).padStart(2,"0");};
+  const updateCount=()=>{
+    const list=cards(),active=currentIndex();
+    list.forEach((card,i)=>{
+      card.classList.toggle("is-active",i===active);
+      card.classList.toggle("is-before",i<active);
+      card.classList.toggle("is-after",i>active);
+      if(i===active)card.setAttribute("aria-current","true");else card.removeAttribute("aria-current");
+    });
+    $("[data-rail-count]").textContent=String(active+1).padStart(2,"0")+" / "+String(list.length).padStart(2,"0");
+  };
   const render=()=>{
     track.replaceChildren();
     if(!items.length){const empty=document.createElement("p");empty.className="rail-empty";empty.textContent="No active products yet. Add a product in Admin to display it here.";track.append(empty);updateCount();return;}
