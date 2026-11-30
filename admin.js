@@ -158,17 +158,14 @@
     $("productStatus").textContent="Choose a new image only if you want to replace the current one.";
     $("productEditor").scrollIntoView({behavior:"smooth"});
   }
-  async function removeProductBackground(file) {
-    if(!file) return null;
+  async function removeProductBackground(imageUrl) {
+    if(!imageUrl) return null;
     const {data:{session}}=await supabaseClient.auth.getSession();
     if(!session?.access_token) throw new Error("Admin session expired. Sign in again.");
-    const bytes=new Uint8Array(await file.arrayBuffer());
-    let binary="";
-    for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
     const response=await fetch("/api/remove-background",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
-      body:JSON.stringify({contentType:file.type,imageBase64:btoa(binary)})
+      body:JSON.stringify({imageUrl})
     });
     if(!response.ok) {
       let message="AI background removal failed.";
@@ -194,9 +191,10 @@
       const id=$("productId").value, old=state.products.find(p=>p.id===id);
       const sourceFile=$("productImage").files[0];
       const manualRailFile=$("productRailImage").files[0];
-      $("productStatus").textContent="Preparing product images…";
-      const generatedRailFile=manualRailFile?null:(sourceFile?await removeProductBackground(sourceFile):null);
+      $("productStatus").textContent="Uploading original product photo…";
       const uploaded=await uploadImage(sourceFile);
+      $("productStatus").textContent="AI is removing the product background…";
+      const generatedRailFile=manualRailFile?null:(uploaded?await removeProductBackground(uploaded):null);
       const railUploaded=await uploadImage(manualRailFile||generatedRailFile);
       const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null,rail_image_url:railUploaded||old?.rail_image_url||null};
       const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
