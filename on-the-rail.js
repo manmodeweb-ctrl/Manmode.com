@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const section=document.querySelector("[data-on-rail]"),viewport=document.querySelector("[data-rail-viewport]"),track=document.querySelector("[data-rail-track]");
   if(!section||!viewport||!track)return;
   const $=s=>section.querySelector(s),money=v=>typeof v==="number"?"৳ "+new Intl.NumberFormat("en-BD",{maximumFractionDigits:0}).format(v):String(v||"");
-  let timer=null,resumeTimer=null,items=[];
+  let timer=null,resumeTimer=null,focusTimer=null,items=[];
   try{
     if(typeof supabaseClient!=="undefined"){
       const [{data:settings},{data:products}]=await Promise.all([
@@ -48,7 +48,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       info.append(name,price,sizes,link);card.append(hanger,garment,info);track.append(card);
     });updateCount();
   };
-  const go=i=>{const list=cards();if(!list.length)return;const next=(i+list.length)%list.length;viewport.scrollTo({left:list[next].offsetLeft+list[next].offsetWidth/2-viewport.clientWidth/2,behavior:"smooth"});};
+  // Keep the focused card fixed while the rail is moving. Reassigning the active
+  // class on every scroll frame makes the scale/3D transform jump between cards.
+  const settleFocus=()=>{clearTimeout(focusTimer);focusTimer=setTimeout(updateCount,160);};
+  const go=i=>{const list=cards();if(!list.length)return;const next=(i+list.length)%list.length;viewport.scrollTo({left:list[next].offsetLeft+list[next].offsetWidth/2-viewport.clientWidth/2,behavior:"smooth"});settleFocus();};
   const stop=()=>{clearInterval(timer);timer=null;};
   const start=()=>{stop();if(items.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;timer=setInterval(()=>go(currentIndex()+1),Math.max(2,Math.min(20,Number(window.__MAN_MODE_RAIL_INTERVAL||4.5)))*1000);};
   const pause=()=>{stop();clearTimeout(resumeTimer);resumeTimer=setTimeout(start,6500);};
@@ -56,7 +59,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   try{const {data}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();window.__MAN_MODE_RAIL_INTERVAL=Number(data?.value?.railAutoSlideSeconds)||4.5;}catch{}
   $("[data-rail-prev]").addEventListener("click",()=>{pause();go(currentIndex()-1);});
   $("[data-rail-next]").addEventListener("click",()=>{pause();go(currentIndex()+1);});
-  viewport.addEventListener("pointerdown",pause,{passive:true});viewport.addEventListener("wheel",pause,{passive:true});viewport.addEventListener("scroll",updateCount,{passive:true});
+  viewport.addEventListener("pointerdown",pause,{passive:true});viewport.addEventListener("wheel",pause,{passive:true});viewport.addEventListener("scroll",settleFocus,{passive:true});
+  viewport.addEventListener("scrollend",()=>{clearTimeout(focusTimer);updateCount();},{passive:true});
+  window.addEventListener("resize",settleFocus,{passive:true});
   viewport.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){pause();go(currentIndex()+1);}if(e.key==="ArrowLeft"){pause();go(currentIndex()-1);}});
   section.addEventListener("mouseenter",stop);section.addEventListener("mouseleave",start);document.addEventListener("visibilitychange",()=>document.hidden?stop():start());start();
 });
