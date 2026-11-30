@@ -41,3 +41,10 @@
 .rail-garment:before{top:3px;width:82%;height:13px;background:linear-gradient(#fff,#777,#eee)}
 .rail-item{flex-basis:clamp(165px,22vw,245px);width:clamp(165px,22vw,245px)}
 @media(max-width:600px){.rail-item{flex-basis:clamp(150px,46vw,195px);width:clamp(150px,46vw,195px)}.rail-garment{height:225px}.rail-hook{height:55px}}
+
+/* Make the hanger silhouette unmistakable on mobile and desktop. */
+.rail-hook{width:48px!important;height:62px!important;position:relative!important;z-index:4!important;margin:0 auto -2px!important;}
+.rail-hook:before{left:17px!important;top:0!important;width:12px!important;height:28px!important;border:3px solid #444!important;border-bottom:0!important;border-radius:12px 12px 0 0!important;}
+.rail-hook:after{left:2px!important;top:24px!important;width:44px!important;height:27px!important;border:0!important;border-bottom:4px solid #444!important;clip-path:polygon(0 0,50% 72%,100% 0,100% 14%,50% 88%,0 14%)!important;background:#444!important;}
+.rail-garment{padding-top:0!important;}
+@media(max-width:600px){.rail-hook{height:58px!important;}}
