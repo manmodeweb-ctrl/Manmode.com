@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
   // Correct a malformed optional fallback URL without affecting the other slides.
   fallback[9][0]="https://images.unsplash.com/photo-1523398002811-999ca8(decoding)";
-  const demo=fallback.map((x,i)=>({id:"demo-"+i,name:x[1],category:"MAN MODE COLLECTION",price:"Explore the collection",image_url:x[0]}));
+  const demo=fallback.slice(0,4).map((x,i)=>({id:"demo-"+i,name:x[1],category:"MAN MODE COLLECTION",price:"Explore the collection",image_url:x[0]}));
   let items=demo, index=0, timer=null, startX=0;
   const money=v=>v===undefined||v===null||v===""?"Explore the collection":"৳ "+new Intl.NumberFormat("en-BD",{maximumFractionDigits:0}).format(Number(v)||0);
   function renderCards(){
@@ -69,16 +69,16 @@ document.addEventListener("DOMContentLoaded", () => {
   if(menu&&drawer)menu.addEventListener("click",()=>{drawer.hidden=!drawer.hidden;menu.setAttribute("aria-expanded",String(!drawer.hidden));});
   renderCards();render();restart();
 
-  // Live products are optional: if Supabase is unavailable, the visible 12-slide fallback stays in place.
+  // Live products are optional: if Supabase is unavailable, the lightweight four-slide fallback stays in place.
   (async()=>{
     try{
       if(typeof supabaseClient==="undefined")return;
-      const request=supabaseClient.from("products").select("*").limit(60);
+      const request=supabaseClient.from("products").select("id,name,category,price,image_url,active,featured").eq("active",true).limit(8);
       const result=await Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error("products query timed out")),5000))]);
       if(result.error)throw result.error;
       const live=(result.data||[]).filter(p=>p && p.image_url && p.active!==false)
         .sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured)))
-        .slice(0,12).map(p=>({...p,category:p.category||"MAN MODE COLLECTION"}));
+        .slice(0,8).map(p=>({...p,category:p.category||"MAN MODE COLLECTION"}));
       if(live.length){items=live;index=0;renderCards();render();restart();}
     }catch(e){console.warn("MAN MODE live slider fallback remains active:",e);}
   })();
