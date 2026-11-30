@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(typeof supabaseClient!=="undefined"){
       const [{data:settings},{data:products}]=await Promise.all([
         supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),
-        supabaseClient.from("products").select("id,name,price,image_url,sizes,active").eq("active",true).order("created_at",{ascending:false})
+        supabaseClient.from("products").select("id,name,price,image_url,rail_image_url,sizes,active").eq("active",true).order("created_at",{ascending:false})
       ]);
       const theme=settings?.value||{};
       if(theme.sections?.rail===false){section.hidden=true;return;}
@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       activeProducts=Array.isArray(products)?products.filter(p=>p.image_url):[];
       // Ignore the previous gallery-image rail configuration: it contained generic
       // gallery photos rather than product records. Prefer real active catalogue items.
-      items=activeProducts.map(p=>({...p,image:p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
+      items=activeProducts.map(p=>({...p,image:p.rail_image_url||p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
   if(!items.length){
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     track.replaceChildren();
     items.forEach((p,i)=>{
       const card=document.createElement("article");card.className="rail-item";
-      const hook=document.createElement("div");hook.className="rail-hook";hook.setAttribute("aria-hidden","true");
+      const hanger=document.createElement("div");hanger.className="rail-hanger";hanger.setAttribute("aria-hidden","true");
       const garment=document.createElement("a");garment.className="rail-garment";garment.href=p.url||"products.html";
       const img=document.createElement("img");img.loading=i<3?"eager":"lazy";img.src=p.image;img.alt=p.name||"Hanging garment";img.onerror=()=>{card.remove();};
       garment.append(img);
@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const sizes=document.createElement("div");sizes.className="rail-sizes";
       (Array.isArray(p.sizes)?p.sizes:String(p.sizes||"").split(",").map(x=>x.trim()).filter(Boolean)).forEach(size=>{const tag=document.createElement("span");tag.className="rail-size";tag.textContent=size;sizes.append(tag);});
       const link=document.createElement("a");link.className="rail-view-link";link.href=p.url||"products.html";link.textContent="SELECT OPTIONS";
-      info.append(name,price,sizes,link);card.append(hook,garment,info);track.append(card);
+      info.append(name,price,sizes,link);card.append(hanger,garment,info);track.append(card);
     });
     updateCount();
   };
