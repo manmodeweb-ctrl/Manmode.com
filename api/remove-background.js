@@ -1,5 +1,5 @@
 // Vercel serverless endpoint for MAN MODE product cutouts.
-// Configure REMOVE_BG_API_KEY in Vercel Preview Environment Variables.
+// Configure LEONARDO_API_KEY in Vercel Preview Environment Variables.
 const SUPABASE_URL = "https://ffbtcfhweojcveyhnlyb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_QOC8PdL15FuZ9DPWM8g6Aw_2a4KSWY5";
 
@@ -9,8 +9,8 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed." });
   }
-  const apiKey = process.env.REMOVE_BG_API_KEY;
-  if (!apiKey) return res.status(503).json({ error: "AI background removal is not configured yet. Add REMOVE_BG_API_KEY to this Vercel Preview project." });
+  const apiKey = process.env.LEONARDO_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: "AI background removal is not configured yet. Add LEONARDO_API_KEY to this Vercel Preview project." });
 
   try {
     const auth = req.headers.authorization || "";
@@ -35,21 +35,33 @@ module.exports = async function handler(req, res) {
     if (parsedUrl.hostname !== "ffbtcfhweojcveyhnlyb.supabase.co" || !parsedUrl.pathname.startsWith("/storage/v1/object/public/product-images/")) {
       return res.status(400).json({ error: "Only MAN MODE product images can be processed." });
     }
-    const form = new FormData();
-    form.append("image_url", imageUrl);
-    form.append("size", "auto");
-    form.append("format", "png");
-    const cutout = await fetch("https://api.remove.bg/v1.0/removebg", {
+    const cutout = await fetch("https://cloud.leonardo.ai/api/rest/v2/generationssync", {
       method: "POST",
-      headers: { "X-Api-Key": apiKey },
-      body: form
+      headers: {
+        "Authorization": "Bearer " + apiKey,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        model: "remove-bg",
+        ephemeral: true,
+        parameters: {
+          size: "full",
+          format: "png",
+          guidances: {
+            image_reference: [{ image: { type: "URL", url: imageUrl } }]
+          }
+        }
+      })
     });
-    if (!cutout.ok) {
-      const detail = (await cutout.text()).slice(0, 500);
-      return res.status(cutout.status === 402 || cutout.status === 403 ? 502 : 502)
-        .json({ error: "Background removal provider failed (" + cutout.status + "). " + detail });
+    const result = await cutout.json().catch(() => ({}));
+    if (!cutout.ok || result.errors?.length || !result.results?.[0]?.url) {
+      const detail = result.errors?.[0]?.message || result.message || ("HTTP " + cutout.status);
+      return res.status(502).json({ error: "Leonardo background removal failed: " + String(detail).slice(0, 350) });
     }
-    const png = Buffer.from(await cutout.arrayBuffer());
+    const imageResponse = await fetch(result.results[0].url);
+    if (!imageResponse.ok) return res.status(502).json({ error: "Could not retrieve the processed transparent image." });
+    const png = Buffer.from(await imageResponse.arrayBuffer());
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Content-Disposition", 'inline; filename="man-mode-cutout.png"');
     return res.status(200).send(png);
