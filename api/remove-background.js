@@ -29,15 +29,14 @@ module.exports = async function handler(req, res) {
     if (!Array.isArray(admins) || admins[0]?.is_admin !== true) return res.status(403).json({ error: "Only an authorized MAN MODE administrator can remove product backgrounds." });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const contentType = String(body.contentType || "");
-    const imageBase64 = String(body.imageBase64 || "");
-    if (!/^image\/(png|jpeg|webp)$/.test(contentType)) return res.status(400).json({ error: "Upload a PNG, JPG or WebP product photo." });
-    if (!imageBase64 || imageBase64.length > 11 * 1024 * 1024) return res.status(413).json({ error: "Image is empty or too large. Maximum upload is 8 MB." });
-
-    const bytes = Buffer.from(imageBase64, "base64");
-    if (!bytes.length || bytes.length > 8 * 1024 * 1024) return res.status(413).json({ error: "Image must be smaller than 8 MB." });
+    const imageUrl = String(body.imageUrl || "");
+    let parsedUrl;
+    try { parsedUrl = new URL(imageUrl); } catch { return res.status(400).json({ error: "A valid uploaded product image is required." }); }
+    if (parsedUrl.hostname !== "ffbtcfhweojcveyhnlyb.supabase.co" || !parsedUrl.pathname.startsWith("/storage/v1/object/public/product-images/")) {
+      return res.status(400).json({ error: "Only MAN MODE product images can be processed." });
+    }
     const form = new FormData();
-    form.append("image_file", new Blob([bytes], { type: contentType }), "product-image");
+    form.append("image_url", imageUrl);
     form.append("size", "auto");
     form.append("format", "png");
     const cutout = await fetch("https://api.remove.bg/v1.0/removebg", {
