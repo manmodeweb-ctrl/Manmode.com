@@ -67,3 +67,19 @@
 /* Keep the hanger hook visibly in front of the metal rod where they overlap. */
 .rail-metal{z-index:2!important}
 .rail-viewport{z-index:3!important}
+
+/* Stable focus: one sharp centered garment, with only partial neighbours visible. */
+.rail-track{gap:0!important;align-items:flex-start!important}
+.rail-item{flex:0 0 clamp(210px,32vw,280px)!important;width:clamp(210px,32vw,280px)!important;opacity:.42;filter:blur(4px);transform:scale(.88);transform-origin:center top;transition:transform .32s ease,filter .32s ease,opacity .32s ease}
+.rail-item.is-near{opacity:.68;filter:blur(2px);transform:scale(.92)}
+.rail-item.is-active{opacity:1;filter:none;transform:scale(1);z-index:5}
+.rail-empty{width:100%;padding:32px 18px;text-align:center;color:#666;font:500 13px/1.6 Manrope,sans-serif}
+.rail-viewport{scroll-padding-inline:50%;scroll-snap-type:x mandatory}
+.rail-item{scroll-snap-align:center}
+@media(max-width:600px){
+ .rail-track{gap:0!important}
+ .rail-item{flex-basis:clamp(170px,48vw,205px)!important;width:clamp(170px,48vw,205px)!important}
+ .rail-item.is-near{opacity:.62;filter:blur(2px);transform:scale(.9)}
+ .rail-item.is-away{opacity:.32;filter:blur(4px);transform:scale(.86)}
+}
+@media(prefers-reduced-motion:reduce){.rail-item{transition:none}}
