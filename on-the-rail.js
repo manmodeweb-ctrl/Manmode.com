@@ -24,7 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       items=configured.map((item,i)=>{
         const linked=activeProducts.find(p=>p.id===item.productId)||activeProducts.find(p=>p.name?.toLowerCase()===String(item.name||"").toLowerCase())||activeProducts[i];
         const image=String(item.image||"");
-        return {...(linked||{}),...item,image:(image&&!image.startsWith("demo:")?image:(linked?.image_url||"")),name:item.name||linked?.name||"MAN MODE Product",price:item.price??linked?.price??"",sizes:Array.isArray(item.sizes)&&item.sizes.length?item.sizes:(linked?.sizes||[]),url:item.url||(linked?.id?"product-detail.html?id="+encodeURIComponent(linked.id):"products.html")};
+        const demoPlaceholder=image.startsWith("demo:");
+        return {...(linked||{}),...item,image:(image&&!demoPlaceholder?image:(linked?.image_url||"")),name:(demoPlaceholder?linked?.name:item.name)||linked?.name||"MAN MODE Product",price:(demoPlaceholder?linked?.price:item.price)??linked?.price??"",sizes:(demoPlaceholder?linked?.sizes:(Array.isArray(item.sizes)&&item.sizes.length?item.sizes:linked?.sizes))||[],url:item.url||(linked?.id?"product-detail.html?id="+encodeURIComponent(linked.id):"products.html")};
       }).filter(p=>p.image);
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
