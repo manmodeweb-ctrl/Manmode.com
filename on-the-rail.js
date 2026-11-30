@@ -25,18 +25,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       items=activeProducts.map(p=>({...p,image:p.rail_image_url||p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
-  if(!items.length){
-    // Temporary demo garments inspired by the supplied reference video.
-    // These are placeholders until real catalogue products are added in Admin.
-    items=[
-      {name:"Classic Beige Shirt",price:2390,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Embroidered White Shirt",price:2190,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Navy Classic Shirt",price:2490,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=85",url:"products.html"},
-      {name:"Striped Knit Polo",price:1890,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1627225924765-552d49cf47ad?auto=format&fit=crop&w=700&q=85",url:"products.html"}
-    ];
-  }
   const render=()=>{
     track.replaceChildren();
+    if(!items.length){
+      const empty=document.createElement("p");empty.className="rail-empty";empty.textContent="Products added to the MAN MODE catalogue will appear here.";
+      track.append(empty);updateCount();return;
+    }
     items.forEach((p,i)=>{
       const card=document.createElement("article");card.className="rail-item";
       const hanger=document.createElement("div");hanger.className="rail-hanger";hanger.setAttribute("aria-hidden","true");
@@ -55,12 +49,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   const cards=()=>[...track.querySelectorAll(".rail-item")];
   const currentIndex=()=>{const list=cards();if(!list.length)return 0;const center=viewport.scrollLeft+viewport.clientWidth/2;return list.reduce((best,el,i)=>Math.abs(el.offsetLeft+el.offsetWidth/2-center)<Math.abs(list[best].offsetLeft+list[best].offsetWidth/2-center)?i:best,0);};
-  const updateCount=()=>{$("[data-rail-count]").textContent=String(currentIndex()+1).padStart(2,"0")+" / "+String(cards().length).padStart(2,"0");};
+  const updateCount=()=>{$("[data-rail-count]").textContent=String(cards().length?currentIndex()+1:0).padStart(2,"0")+" / "+String(cards().length).padStart(2,"0");};
+  let settleTimer=null;
+  const applyFocus=()=>{
+    const list=cards(),active=currentIndex();
+    list.forEach((card,i)=>{
+      const distance=Math.abs(i-active);
+      card.classList.toggle("is-active",distance===0);
+      card.classList.toggle("is-near",distance===1);
+      card.classList.toggle("is-away",distance>1);
+      card.setAttribute("aria-current",distance===0?"true":"false");
+    });
+    updateCount();
+  };
+  const settleFocus=()=>{clearTimeout(settleTimer);settleTimer=setTimeout(applyFocus,160);};
   const go=i=>{const list=cards();if(!list.length)return;const next=(i+list.length)%list.length;viewport.scrollTo({left:list[next].offsetLeft+list[next].offsetWidth/2-viewport.clientWidth/2,behavior:"smooth"});};
   const stop=()=>{clearInterval(timer);timer=null;};
   const start=()=>{stop();if(items.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;timer=setInterval(()=>go(currentIndex()+1),Math.max(2,Math.min(20,Number((window.__MAN_MODE_RAIL_INTERVAL)||4.5)))*1000);};
   const pause=()=>{stop();clearTimeout(resumeTimer);resumeTimer=setTimeout(start,6500);};
   render();
+  requestAnimationFrame(applyFocus);
   // Use the saved interval, with a safe default.
   try{const {data}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();window.__MAN_MODE_RAIL_INTERVAL=Number(data?.value?.railAutoSlideSeconds)||4.5;}catch{}
   $("[data-rail-prev]").addEventListener("click",()=>{pause();go(currentIndex()-1);});
@@ -68,7 +76,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   viewport.addEventListener("pointerdown",pause,{passive:true});
   viewport.addEventListener("touchstart",pause,{passive:true});
   viewport.addEventListener("wheel",pause,{passive:true});
-  viewport.addEventListener("scroll",()=>{updateCount();},{passive:true});
+  // Do not recalculate the active card during a drag. Updating focus only after
+  // scrolling settles prevents the active/blur state from flickering between cards.
+  viewport.addEventListener("scroll",settleFocus,{passive:true});
+  viewport.addEventListener("scrollend",applyFocus,{passive:true});
   viewport.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){pause();go(currentIndex()+1);}if(e.key==="ArrowLeft"){pause();go(currentIndex()-1);}});
   section.addEventListener("mouseenter",stop);section.addEventListener("mouseleave",start);
   document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
