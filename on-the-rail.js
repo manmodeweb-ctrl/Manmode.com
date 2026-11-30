@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   const render=()=>{
     track.replaceChildren();
+    if(!items.length){const empty=document.createElement("p");empty.className="rail-empty";empty.textContent="No active products yet. Add a product in Admin to display it here.";track.append(empty);updateCount();return;}
     items.forEach((p,i)=>{
       const card=document.createElement("article");card.className="rail-item";
       const hook=document.createElement("div");hook.className="rail-hook";hook.setAttribute("aria-hidden","true");
