@@ -20,17 +20,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       if(theme.railKicker) $("[data-rail-kicker]").textContent=theme.railKicker;
       if(theme.railCopy) $("[data-rail-copy]").textContent=theme.railCopy;
       activeProducts=Array.isArray(products)?products.filter(p=>p.image_url):[];
-      const configured=Array.isArray(theme.railItems)?theme.railItems:[];
-      items=configured.map((item,i)=>{
-        const linked=activeProducts.find(p=>p.id===item.productId)||activeProducts.find(p=>p.name?.toLowerCase()===String(item.name||"").toLowerCase())||activeProducts[i];
-        const image=String(item.image||"");
-        const demoPlaceholder=image.startsWith("demo:");
-        return {...(linked||{}),...item,image:(image&&!demoPlaceholder?image:(linked?.image_url||"")),name:(demoPlaceholder?linked?.name:item.name)||linked?.name||"MAN MODE Product",price:(demoPlaceholder?linked?.price:item.price)??linked?.price??"",sizes:(demoPlaceholder?linked?.sizes:(Array.isArray(item.sizes)&&item.sizes.length?item.sizes:linked?.sizes))||[],url:item.url||(linked?.id?"product-detail.html?id="+encodeURIComponent(linked.id):"products.html")};
-      }).filter(p=>p.image);
+      // Ignore the previous gallery-image rail configuration: it contained generic
+      // gallery photos rather than product records. Prefer real active catalogue items.
+      items=activeProducts.map(p=>({...p,image:p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
-  if(!items.length){items=activeProducts.map(p=>({...p,image:p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));}
-  if(!items.length){section.hidden=true;return;}
+  if(!items.length){
+    // Temporary demo garments inspired by the supplied reference video.
+    // These are placeholders until real catalogue products are added in Admin.
+    items=[
+      {name:"Classic Beige Shirt",price:2390,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85",url:"products.html"},
+      {name:"Embroidered White Shirt",price:2190,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=700&q=85",url:"products.html"},
+      {name:"Navy Classic Shirt",price:2490,sizes:["M","L","XL","XXL"],image:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=85",url:"products.html"},
+      {name:"Striped Knit Polo",price:1890,sizes:["M","L","XL"],image:"https://images.unsplash.com/photo-1627225924765-552d49cf47ad?auto=format&fit=crop&w=700&q=85",url:"products.html"}
+    ];
+  }
   const render=()=>{
     track.replaceChildren();
     items.forEach((p,i)=>{
@@ -44,7 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const price=document.createElement("div");price.className="rail-price";price.textContent=money(p.price);
       const sizes=document.createElement("div");sizes.className="rail-sizes";
       (Array.isArray(p.sizes)?p.sizes:String(p.sizes||"").split(",").map(x=>x.trim()).filter(Boolean)).forEach(size=>{const tag=document.createElement("span");tag.className="rail-size";tag.textContent=size;sizes.append(tag);});
-      const link=document.createElement("a");link.className="rail-view-link";link.href=p.url||"products.html";link.textContent="VIEW PRODUCT";
+      const link=document.createElement("a");link.className="rail-view-link";link.href=p.url||"products.html";link.textContent="SELECT OPTIONS";
       info.append(name,price,sizes,link);card.append(hook,garment,info);track.append(card);
     });
     updateCount();
