@@ -38,16 +38,18 @@
     const folder = state.user.id + "/";
     const oldDemoImages = [
       folder + "1793892668445-Screenshot_2026-11-02-12-55-24-942_com.instagram.android.jpg",
-      folder + "1793892773619-Screenshot_2026-11-02-12-55-24-942_com.instagram.android.jpg"
+      folder + "1793892773619-Screenshot_2026-11-02-12-55-24-942_com.instagram.android.jpg",
+      folder + "1794070137677-Screenshot_2026-11-02-12-55-24-942_com.instagram.android.jpg",
+      folder + "1794070237883-Screenshot_2026-11-02-12-55-24-942_com.instagram.android.jpg"
     ];
     const { data, error } = await supabaseClient.storage.from("product-images").remove(oldDemoImages);
     if (error) {
       demoImageCleanupAttempted = false;
-      say("Old demo product images could not be removed: " + error.message);
+      say("Gallery screenshots could not be removed: " + error.message);
       return;
     }
     const removed = Array.isArray(data) ? data.length : 0;
-    if (removed > 0) say(removed + " old demo product image(s) removed. Current MAN MODE logo and banner were preserved.");
+    if (removed > 0) say(removed + " gallery screenshot(s) removed. MAN MODE logo and banner were preserved.");
   }
   async function guard() {
     try {
