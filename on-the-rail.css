@@ -48,3 +48,18 @@
 .rail-hook:after{left:2px!important;top:24px!important;width:44px!important;height:27px!important;border:0!important;border-bottom:4px solid #444!important;clip-path:polygon(0 0,50% 72%,100% 0,100% 14%,50% 88%,0 14%)!important;background:#444!important;}
 .rail-garment{padding-top:0!important;}
 @media(max-width:600px){.rail-hook{height:58px!important;}}
+
+/* Physical hanger geometry: the hook visibly wraps over the continuous rail. */
+.rail-track-shell{position:relative;padding-top:0}
+.rail-metal{position:absolute;z-index:3;top:24px;left:0;right:0;margin:0 4.5%;height:11px;pointer-events:none}
+.rail-metal:before,.rail-metal:after{top:-13px}
+.rail-viewport{position:relative;z-index:2;padding-top:0}
+.rail-track{align-items:flex-start;gap:22px;padding-top:0}
+.rail-item{display:flex;flex-direction:column;align-items:center}
+.rail-hanger{position:relative;z-index:4;width:100%;height:76px;flex:0 0 76px;display:flex;justify-content:center;pointer-events:none}
+.rail-hanger:before{content:"";position:absolute;top:3px;left:calc(50% - 7px);width:13px;height:34px;border:3px solid #555;border-bottom:0;border-radius:13px 13px 0 0;transform:rotate(2deg);filter:drop-shadow(0 1px 1px #0003)}
+.rail-hanger:after{content:"";position:absolute;top:31px;left:50%;width:76px;height:43px;transform:translateX(-50%);background:transparent;border:3px solid #555;border-top:0;border-radius:0 0 3px 3px;clip-path:polygon(0 0,50% 82%,100% 0,100% 12%,50% 100%,0 12%);filter:drop-shadow(0 1px 1px #0003)}
+.rail-garment{height:clamp(190px,27vw,290px);margin-top:-12px;z-index:1}
+.rail-garment:before{display:none}
+.rail-garment img{object-fit:contain;filter:drop-shadow(0 9px 7px #0002)}
+@media(max-width:600px){.rail-metal{top:24px}.rail-hanger{height:72px;flex-basis:72px}.rail-hanger:after{width:66px}.rail-garment{height:210px;margin-top:-10px}}
