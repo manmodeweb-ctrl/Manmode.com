@@ -30,3 +30,55 @@
 .rail-empty{padding:28px 12px;color:#777;font:12px Manrope,sans-serif;text-align:center}
 @media(max-width:600px){.on-rail-section{padding:34px 0 27px}.on-rail-heading{padding-bottom:19px}.rail-track{gap:12px}.rail-item{flex-basis:clamp(145px,43vw,185px);width:clamp(145px,43vw,185px)}.rail-hanger{height:91px;margin-bottom:-24px}.rail-garment{height:218px;padding-inline:4px}.rail-viewport{padding-left:4%;padding-right:4%}.rail-footer{padding-top:9px}}
 @media(prefers-reduced-motion:reduce){.rail-viewport{scroll-behavior:auto}}
+
+/* Focused rail carousel refinement — tighter spacing, side peeks and smooth front focus */
+.rail-viewport{
+  padding-inline:calc((100% - clamp(158px,21vw,230px))/2);
+  padding-top:2px;
+  perspective:1100px;
+}
+.rail-track{gap:8px;align-items:flex-start;padding:0}
+.rail-item{
+  transform:scale(.88) rotateY(17deg);
+  transform-origin:center 42%;
+  opacity:.58;
+  filter:blur(2.2px);
+  transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .42s ease,filter .42s ease;
+  will-change:transform,opacity,filter;
+}
+.rail-item.is-active{
+  transform:scale(1) rotateY(0deg);
+  opacity:1;
+  filter:blur(0);
+  z-index:3;
+}
+.rail-item.is-before{transform:scale(.86) rotateY(22deg)}
+.rail-item.is-after{transform:scale(.86) rotateY(-22deg)}
+.rail-hanger{
+  height:76px;
+  margin-bottom:-20px;
+  transition:transform .48s cubic-bezier(.2,.75,.25,1);
+}
+.rail-item.is-active .rail-hanger{transform:scale(1.02)}
+.rail-garment{
+  height:clamp(220px,29vw,292px);
+  padding-inline:3px;
+  transition:transform .48s cubic-bezier(.2,.75,.25,1);
+}
+.rail-item:not(.is-active) .rail-garment img{
+  transform:rotateY(12deg) scale(.94);
+  transition:transform .48s cubic-bezier(.2,.75,.25,1);
+}
+.rail-item.is-active .rail-garment img{transform:rotateY(0deg) scale(1)}
+@media(max-width:600px){
+  .rail-viewport{padding-inline:calc((100% - clamp(145px,43vw,185px))/2)}
+  .rail-track{gap:6px}
+  .rail-item{transform:scale(.86) rotateY(18deg)}
+  .rail-item.is-before{transform:scale(.83) rotateY(22deg)}
+  .rail-item.is-after{transform:scale(.83) rotateY(-22deg)}
+  .rail-hanger{height:68px;margin-bottom:-17px}
+  .rail-garment{height:218px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rail-item,.rail-hanger,.rail-garment,.rail-garment img{transition:none!important}
+}
