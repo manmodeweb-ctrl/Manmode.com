@@ -63,3 +63,7 @@
 .rail-garment:before{display:none}
 .rail-garment img{object-fit:contain;filter:drop-shadow(0 9px 7px #0002)}
 @media(max-width:600px){.rail-metal{top:24px}.rail-hanger{height:72px;flex-basis:72px}.rail-hanger:after{width:66px}.rail-garment{height:210px;margin-top:-10px}}
+
+/* Keep the hanger hook visibly in front of the metal rod where they overlap. */
+.rail-metal{z-index:2!important}
+.rail-viewport{z-index:3!important}
