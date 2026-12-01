@@ -1,5 +1,118 @@
-// MAN MODE Admin Studio — authenticated Supabase store management.
+// MAN MODE Admin Studio — preview demo mode is isolated from the real admin backend.
 (() => {
+  const $ = (id) => document.getElementById(id);
+
+  function initPreviewDemo() {
+    $("loginGate").hidden = true;
+    $("adminApp").hidden = false;
+    $("adminIdentity").textContent = "PREVIEW · DEMO MODE";
+    const logout = $("logoutBtn");
+    if (logout) logout.hidden = true;
+
+    const header = document.querySelector(".topbar");
+    const banner = document.createElement("div");
+    banner.className = "preview-demo-banner";
+    banner.innerHTML = "<strong>PREVIEW DEMO ACCESS — NO LOGIN REQUIRED</strong>This is an isolated demonstration. Uploads and edits are temporary in this browser only. No real products, customer details, orders, Supabase records, or Production settings are accessed or changed.";
+    header.insertAdjacentElement("afterend", banner);
+
+    // Keep the demo focused on storefront content tools; never show real order/customer data.
+    const ordersNav = document.querySelector('[data-view="orders"]');
+    if (ordersNav) ordersNav.hidden = true;
+    const ordersView = $("view-orders");
+    if (ordersView) ordersView.hidden = true;
+
+    const demoProducts = [
+      {name:"Signature Oxford Shirt",category:"Shirts",price:"৳ 1,650",stock:12,status:"ACTIVE"},
+      {name:"Essential Cotton Tee",category:"T-Shirts",price:"৳ 850",stock:24,status:"ACTIVE"},
+      {name:"Everyday Overshirt",category:"Shirts",price:"৳ 1,950",stock:5,status:"ACTIVE"},
+      {name:"Classic Relaxed Hoodie",category:"Hoodies",price:"৳ 2,250",stock:8,status:"ACTIVE"}
+    ];
+    $("statProducts").textContent = "4";
+    $("statActive").textContent = "4";
+    $("statStock").textContent = "1";
+    $("statOrders").textContent = "—";
+    $("recentOrders").innerHTML = '<p class="demo-readonly">Order records are intentionally unavailable in Preview Demo Mode.</p>';
+    $("productsTable").innerHTML = '<table><thead><tr><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>STATUS</th></tr></thead><tbody>' +
+      demoProducts.map(p => '<tr><td><strong>'+p.name+'</strong><br><span class="muted">'+p.category+'</span></td><td>'+p.price+'</td><td>'+p.stock+'</td><td><span class="pill">'+p.status+'</span></td></tr>').join("") +
+      '</tbody></table><p class="muted">Sample catalogue only — no live store data is loaded.</p>';
+    $("categoriesTable").innerHTML = '<p class="demo-readonly">Sample category view. Changes are not connected to the live catalogue.</p>';
+    $("productEditor").hidden = true;
+    $("newProductBtn").disabled = true;
+    $("newProductBtn").title = "Product editing is not connected in demo mode.";
+
+    // No form can submit to the live backend in this mode.
+    $("productForm").addEventListener("submit", e => e.preventDefault());
+    $("categoryForm").addEventListener("submit", e => e.preventDefault());
+    $("siteSettingsForm").addEventListener("submit", e => e.preventDefault());
+
+    // Keep only the three independent image managers interactive. They use object URLs,
+    // never Supabase Storage, and all previews disappear when the page is closed.
+    const defs = [
+      {input:"heroManagerFiles",button:"heroManagerUpload",list:"heroManagerList",label:"Hero Banner"},
+      {input:"railManagerFiles",button:"railManagerUpload",list:"railManagerList",label:"On The Rail"},
+      {input:"gridManagerFiles",button:"gridManagerUpload",list:"gridManagerList",label:"Product Grid"}
+    ];
+    const localAssets = new Map();
+    for (const def of defs) {
+      localAssets.set(def.input, []);
+      $(def.list).textContent = "No demo images uploaded yet.";
+      $(def.button).addEventListener("click", () => {
+        const files = Array.from($(def.input).files || []);
+        if (!files.length) { $(def.list).textContent = "Choose one or more images first."; return; }
+        const items = localAssets.get(def.input);
+        for (const file of files) {
+          if (!file.type.startsWith("image/")) continue;
+          if (file.size > 6 * 1024 * 1024) continue;
+          items.push({name:file.name,url:URL.createObjectURL(file)});
+        }
+        $(def.input).value = "";
+        renderLocalAssets(def);
+      });
+    }
+    function renderLocalAssets(def) {
+      const items = localAssets.get(def.input) || [];
+      $(def.list).innerHTML = items.length ? items.map((item,index) =>
+        '<div class="demo-local-image"><img src="'+item.url+'" alt=""><span>'+item.name+'</span><button class="btn" type="button" data-demo-remove="'+index+'">Remove</button></div>'
+      ).join("") : "No demo images uploaded yet.";
+      $(def.list).querySelectorAll("[data-demo-remove]").forEach(button => button.addEventListener("click", () => {
+        const items = localAssets.get(def.input);
+        const [removed] = items.splice(Number(button.dataset.demoRemove),1);
+        if (removed) URL.revokeObjectURL(removed.url);
+        renderLocalAssets(def);
+      }));
+    }
+
+    // Disable all real publishing, account, storage, and catalogue controls.
+    $("siteSettingsForm").querySelectorAll("input,textarea,select,button").forEach(el => { el.disabled = true; });
+    for (const def of defs) { $(def.input).disabled = false; $(def.button).disabled = false; }
+    $("reloadSettingsBtn").disabled = true;
+    $("resetThemeBtn").disabled = true;
+    $("saveThemeBtn").disabled = true;
+    $("themeStatus").textContent = "Demo mode: publishing is disabled. Only temporary image previews are available.";
+    $("themeAssetStatus").textContent = "Preview demo only — no files are uploaded to the server.";
+    $("notice").textContent = "Preview demo loaded. No production data or settings were accessed.";
+
+    function go(view) {
+      document.querySelectorAll(".side-nav [data-view]").forEach(b => b.classList.toggle("active",b.dataset.view===view));
+      document.querySelectorAll(".view").forEach(v => { v.hidden = false; v.classList.toggle("active",v.id==="view-"+view); });
+      if (ordersView) ordersView.hidden = true;
+      $("pageTitle").textContent = ({overview:"Overview",products:"Products",categories:"Categories",settings:"Website design"})[view] || "Overview";
+    }
+    document.querySelectorAll(".side-nav [data-view]").forEach(b => b.addEventListener("click",()=>go(b.dataset.view)));
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click",()=>go(b.dataset.go)));
+    $("refreshBtn").addEventListener("click",()=>{$("notice").textContent="Demo sample data refreshed.";});
+    $("ordersRefresh").addEventListener("click",()=>{});
+    go("settings");
+  }
+
+  // Vercel itself decides whether this deployment is Preview or Production.
+  // If the check fails, fail closed and keep the normal authenticated admin.
+  fetch("/api/preview-mode",{cache:"no-store",credentials:"same-origin"})
+    .then(response => response.ok ? response.json() : {preview:false})
+    .then(result => result && result.preview === true ? initPreviewDemo() : initRealAdmin())
+    .catch(() => initRealAdmin());
+
+  function initRealAdmin() {
   const $ = (id) => document.getElementById(id);
   const state = { user:null, products:[], orders:[], categories:[], orderItems:[] };
   const money = value => "৳ " + new Intl.NumberFormat("en-BD",{maximumFractionDigits:0}).format(Number(value)||0);
@@ -366,4 +479,5 @@
   // Always require an explicit admin sign-in when this page is opened.
   // A previously persisted Supabase session must not bypass the login screen.
   showLogin();
+}  }
 })();
