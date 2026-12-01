@@ -100,3 +100,13 @@
 .rail-viewport{z-index:3!important}
 .rail-garment{margin-top:0!important;height:clamp(185px,26vw,275px)!important}
 @media(max-width:600px){.rail-hanger{height:82px!important;flex-basis:82px!important;margin-bottom:-15px!important}.rail-hanger svg{height:82px}.rail-garment{height:205px!important}}
+
+
+/* Real hanger hook: lower half-round curve, with the rod in front of the rear hook segment. */
+.rail-track-shell{padding-top:0!important}
+.rail-metal{top:31px!important;z-index:8!important;position:absolute!important;height:11px!important}
+.rail-viewport{z-index:3!important;position:relative!important}
+.rail-hanger{height:96px!important;flex-basis:96px!important;margin:0 auto -13px!important;position:relative!important;z-index:5!important;overflow:visible!important}
+.rail-hanger svg{position:relative!important;z-index:5!important;display:block!important;width:min(100%,142px)!important;height:96px!important;overflow:visible!important}
+.rail-garment{margin-top:0!important;height:clamp(185px,26vw,275px)!important}
+@media(max-width:600px){.rail-metal{top:31px!important}.rail-hanger{height:92px!important;flex-basis:92px!important;margin-bottom:-12px!important}.rail-hanger svg{height:92px!important}.rail-garment{height:205px!important}}
