@@ -12,14 +12,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     if(typeof supabaseClient!=="undefined"){
       const [{data:settings},{data:products}]=await Promise.all([
         supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),
-        supabaseClient.from("products").select("id,name,price,image_url,rail_image_url,sizes,active").eq("active",true).order("created_at",{ascending:false})
+        supabaseClient.from("products").select("*").eq("active",true).order("created_at",{ascending:false})
       ]);
       const theme=settings?.value||{};
       if(theme.sections?.rail===false){section.hidden=true;return;}
       if(theme.railTitle) $("[data-rail-title]").textContent=theme.railTitle;
       if(theme.railKicker) $("[data-rail-kicker]").textContent=theme.railKicker;
       if(theme.railCopy) $("[data-rail-copy]").textContent=theme.railCopy;
-      activeProducts=Array.isArray(products)?products.filter(p=>p.image_url):[];
+      activeProducts=Array.isArray(products)?products.filter(p=>p&&p.image_url):[];
       items=activeProducts.map(p=>({...p,image:p.rail_image_url||p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       hangerSvg.setAttribute("viewBox","0 0 240 190");hangerSvg.setAttribute("role","presentation");hangerSvg.setAttribute("focusable","false");
       hangerSvg.innerHTML='<defs><linearGradient id="velvetBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343434"/><stop offset=".24" stop-color="#111"/><stop offset=".72" stop-color="#030303"/><stop offset="1" stop-color="#252525"/></linearGradient><linearGradient id="chromeHook" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".16" stop-color="#f7f7f7"/><stop offset=".34" stop-color="#858585"/><stop offset=".52" stop-color="#fff"/><stop offset=".72" stop-color="#aaa"/><stop offset="1" stop-color="#555"/></linearGradient></defs><path d="M120 108 C120 94 120 78 120 59 C120 43 128 31 140 31 C151 31 158 40 157 51 C156 62 150 68 143 75 C138 80 137 86 130 108" fill="none" stroke="#555" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 108 C120 94 120 78 120 59 C120 43 128 31 140 31 C151 31 158 40 157 51 C156 62 150 68 143 75 C138 80 137 86 130 108" fill="none" stroke="url(#chromeHook)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 108 C108 108 99 113 85 123 L30 157 Q20 164 31 172 Q34 175 42 175 L198 175 Q206 175 209 172 Q220 164 210 157 L155 123 C141 113 132 108 120 108 Z M120 124 L54 158 L186 158 Z" fill="url(#velvetBody)" fill-rule="evenodd"/><path d="M43 166 Q80 174 113 166 M127 166 Q160 174 197 166" fill="none" stroke="#777" stroke-opacity=".35" stroke-width="2"/>';\n      hanger.append(hangerSvg);
       const garment=document.createElement("a");garment.className="rail-garment";garment.href=p.url||"products.html";
-      const img=document.createElement("img");img.loading=i<3?"eager":"lazy";img.src=p.image;img.alt=p.name||"Hanging garment";img.onerror=()=>{card.remove();};
+      const img=document.createElement("img");img.loading=i<3?"eager":"lazy";img.src=p.image;img.alt=p.name||"Hanging garment";img.onerror=()=>{img.onerror=null;img.src=p.image_url||"https://placehold.co/700x900/f4f4f4/111?text=MAN+MODE";};
       garment.append(img);
       const info=document.createElement("div");info.className="rail-product-info";
       const name=document.createElement("h3");name.textContent=p.name||"MAN MODE";
