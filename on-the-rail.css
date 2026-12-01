@@ -91,3 +91,12 @@
 @media(max-width:600px){
  .rail-track{--rail-card-width:clamp(170px,48vw,205px);padding-inline:max(0px,calc((90vw - var(--rail-card-width))/2));}
 }
+
+/* Real illustrated velvet hanger: continuous curved shoulders and a metal hook looping over the rail. */
+.rail-hanger{height:88px!important;flex-basis:88px!important;position:relative!important;z-index:5!important;margin:0 auto -17px!important;overflow:visible!important}
+.rail-hanger:before,.rail-hanger:after{content:none!important;display:none!important}
+.rail-hanger svg{display:block;width:min(100%,142px);height:88px;overflow:visible;filter:drop-shadow(0 2px 2px #0003)}
+.rail-metal{z-index:2!important}
+.rail-viewport{z-index:3!important}
+.rail-garment{margin-top:0!important;height:clamp(185px,26vw,275px)!important}
+@media(max-width:600px){.rail-hanger{height:82px!important;flex-basis:82px!important;margin-bottom:-15px!important}.rail-hanger svg{height:82px}.rail-garment{height:205px!important}}
