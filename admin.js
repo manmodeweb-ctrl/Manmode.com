@@ -106,12 +106,22 @@
     go("settings");
   }
 
-  // Vercel itself decides whether this deployment is Preview or Production.
-  // If the check fails, fail closed and keep the normal authenticated admin.
-  fetch("/api/preview-mode",{cache:"no-store",credentials:"same-origin"})
-    .then(response => response.ok ? response.json() : {preview:false})
-    .then(result => result && result.preview === true ? initPreviewDemo() : initRealAdmin())
-    .catch(() => initRealAdmin());
+  // This dedicated branch is deployed only as a Vercel Preview.
+  // Start the isolated local demo immediately: it must not wait for an API,
+  // Supabase, or a third-party script before showing the admin interface.
+  try {
+    initPreviewDemo();
+  } catch (error) {
+    console.error("Preview demo could not initialize:", error);
+    const app = $("adminApp");
+    const gate = $("loginGate");
+    if (gate) gate.hidden = true;
+    if (app) {
+      app.hidden = false;
+      const main = app.querySelector(".admin-main");
+      if (main) main.innerHTML = '<section class="panel"><h2>Preview Admin</h2><p>The demo interface hit an initialization error. Reload this page once. No live store data was accessed.</p></section>';
+    }
+  }
 
   function initRealAdmin() {
   const $ = (id) => document.getElementById(id);
