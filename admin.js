@@ -305,6 +305,54 @@
     }catch(err){$("themeStatus").textContent="Save failed: "+err.message;}
     finally{btn.disabled=false;}
   });
+  // Independent image libraries for the three homepage areas.
+  const managerDefs=[
+    {key:"hero_banner_assets",input:"heroManagerFiles",button:"heroManagerUpload",list:"heroManagerList",label:"hero"},
+    {key:"on_the_rail_assets",input:"railManagerFiles",button:"railManagerUpload",list:"railManagerList",label:"rail"},
+    {key:"product_grid_assets",input:"gridManagerFiles",button:"gridManagerUpload",list:"gridManagerList",label:"grid"}
+  ];
+  const managerAssets={};
+  async function loadManagerAssets(def){
+    const {data,error}=await supabaseClient.from("site_settings").select("value").eq("key",def.key).maybeSingle();
+    if(error)throw error;
+    managerAssets[def.key]=Array.isArray(data?.value)?data.value:[];
+    renderManagerAssets(def);
+  }
+  function renderManagerAssets(def){
+    const items=managerAssets[def.key]||[];
+    $(def.list).innerHTML=items.length?items.map((item,index)=>'<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><img src="'+esc(item.url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border:1px solid #ddd"><span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(item.name||("Image "+(index+1)))+'</span><button class="btn" type="button" data-manager-delete="'+index+'" data-manager-key="'+def.key+'">Remove</button></div>').join(""):'No images uploaded yet.';
+    $(def.list).querySelectorAll("[data-manager-delete]").forEach(button=>button.addEventListener("click",async()=>{
+      const key=button.dataset.managerKey,items=managerAssets[key]||[];
+      items.splice(Number(button.dataset.managerDelete),1);
+      const {error}=await supabaseClient.from("site_settings").upsert({key,value:items,updated_at:new Date().toISOString()},{onConflict:"key"});
+      if(error){say("Could not remove image: "+error.message);return;}
+      managerAssets[key]=items;renderManagerAssets(def);say("Image removed from this manager.");
+    }));
+  }
+  for(const def of managerDefs){
+    $(def.button).addEventListener("click",async()=>{
+      const files=Array.from($(def.input).files||[]);if(!files.length){say("Choose one or more images first.");return;}
+      const button=$(def.button);button.disabled=true;
+      try{
+        if(!(await isAdmin()))throw new Error("Admin session expired. Sign in again.");
+        const next=[...(managerAssets[def.key]||[])];
+        for(const file of files){
+          if(!file.type.startsWith("image/"))throw new Error(file.name+" is not an image.");
+          if(file.size>6*1024*1024)throw new Error(file.name+" exceeds the 6 MB limit.");
+          const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").toLowerCase();
+          const path=state.user.id+"/"+def.label+"-manager-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+          const {error}=await supabaseClient.storage.from("product-images").upload(path,file,{upsert:false});if(error)throw error;
+          const url=supabaseClient.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+          next.push({name:file.name,url});
+        }
+        const {error}=await supabaseClient.from("site_settings").upsert({key:def.key,value:next,updated_at:new Date().toISOString()},{onConflict:"key"});
+        if(error)throw error;
+        managerAssets[def.key]=next;$(def.input).value="";renderManagerAssets(def);say("Images saved in "+def.label+" manager.");
+      }catch(error){say("Upload failed: "+error.message);}
+      finally{button.disabled=false;}
+    });
+    loadManagerAssets(def).catch(error=>{$(def.list).textContent="Could not load images: "+error.message;});
+  }
   $("reloadSettingsBtn").addEventListener("click",loadThemeSettings);
   $("resetThemeBtn").addEventListener("click",()=>{themeDraft=JSON.parse(JSON.stringify(defaultTheme));$("themeLogoFile").value="";$("themeBannerFile").value="";loadThemeSettingsFromDefault();});
   function loadThemeSettingsFromDefault(){
