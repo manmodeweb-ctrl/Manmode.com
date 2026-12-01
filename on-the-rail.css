@@ -118,3 +118,10 @@
 .rail-hanger svg{width:min(100%,142px)!important;height:116px!important;overflow:visible!important}
 .rail-garment{margin-top:0!important}
 @media(max-width:600px){.rail-metal{top:30px!important}.rail-hanger{height:110px!important;flex-basis:110px!important;margin-bottom:-9px!important}.rail-hanger svg{height:110px!important}}
+
+
+/* Keep the complete hanger SVG visible over the rod; its curved hook visually wraps around it. */
+.rail-metal{z-index:8!important}
+.rail-viewport{position:relative!important;z-index:9!important}
+.rail-hanger{position:relative!important;z-index:10!important}
+.rail-hanger svg{position:relative!important;z-index:10!important}
