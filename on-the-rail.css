@@ -83,3 +83,11 @@
  .rail-item.is-away{opacity:.32;filter:blur(4px);transform:scale(.86)}
 }
 @media(prefers-reduced-motion:reduce){.rail-item{transition:none}}
+
+
+/* Carousel edge centering: first and last garments can sit exactly in the viewport center. */
+.rail-track{--rail-card-width:clamp(210px,32vw,280px);padding-inline:max(0px,calc((90vw - var(--rail-card-width))/2));}
+.rail-item{flex-basis:var(--rail-card-width)!important;width:var(--rail-card-width)!important;}
+@media(max-width:600px){
+ .rail-track{--rail-card-width:clamp(170px,48vw,205px);padding-inline:max(0px,calc((90vw - var(--rail-card-width))/2));}
+}
