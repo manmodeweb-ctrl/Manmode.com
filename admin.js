@@ -173,7 +173,8 @@
       throw new Error(message);
     }
     const blob=await response.blob();
-    const originalName=String(imageUrl).split("?")[0].split("/").pop()?.replace(/\\.[^.]+$/,"")||"product";\n    return new File([blob],originalName+"-transparent.png",{type:"image/png"});
+    const originalName=String(imageUrl).split("?")[0].split("/").pop()?.replace(/\.[^.]+$/,"")||"product";
+    return new File([blob],originalName+"-transparent.png",{type:"image/png"});
   }
   async function uploadImage(file) {
     if(!file) return null;
