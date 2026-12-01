@@ -34,6 +34,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     items.forEach((p,i)=>{
       const card=document.createElement("article");card.className="rail-item";
       const hanger=document.createElement("div");hanger.className="rail-hanger";hanger.setAttribute("aria-hidden","true");
+      const hangerSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      hangerSvg.setAttribute("viewBox","0 0 140 100");hangerSvg.setAttribute("role","presentation");hangerSvg.setAttribute("focusable","false");
+      hangerSvg.innerHTML='<defs><linearGradient id="velvetBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#555"/><stop offset=".22" stop-color="#171717"/><stop offset=".58" stop-color="#080808"/><stop offset="1" stop-color="#393939"/></linearGradient><linearGradient id="chromeHook" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".28" stop-color="#f4f4f4"/><stop offset=".55" stop-color="#888"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#555"/></linearGradient></defs><path d="M70 39 C70 27 69 18 75 12 C82 5 94 10 94 19 C94 27 87 31 80 35 L70 41" fill="none" stroke="#333" stroke-width="8" stroke-linecap="round"/><path d="M70 39 C70 27 69 18 75 12 C82 5 94 10 94 19 C94 27 87 31 80 35 L70 41" fill="none" stroke="url(#chromeHook)" stroke-width="4.2" stroke-linecap="round"/><path d="M70 39 L13 82 Q10 85 16 86 L124 86 Q130 85 127 82 L70 39" fill="none" stroke="#050505" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 39 L13 82 Q10 85 16 86 L124 86 Q130 85 127 82 L70 39" fill="none" stroke="url(#velvetBody)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 83 Q70 92 123 83" fill="none" stroke="#777" stroke-opacity=".45" stroke-width="1.4"/>';
+      hanger.append(hangerSvg);
       const garment=document.createElement("a");garment.className="rail-garment";garment.href=p.url||"products.html";
       const img=document.createElement("img");img.loading=i<3?"eager":"lazy";img.src=p.image;img.alt=p.name||"Hanging garment";img.onerror=()=>{card.remove();};
       garment.append(img);
