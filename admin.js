@@ -179,7 +179,13 @@
     const path=state.user.id+"/"+Date.now()+"-"+suffix+safeName;
     const {error}=await supabaseClient.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
     if(error) throw error;
-    return supabaseClient.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    return {path,url:supabaseClient.storage.from("product-images").getPublicUrl(path).data.publicUrl};
+  }
+  async function removeUploadedProductFiles(paths) {
+    const files=paths.filter(Boolean);
+    if(!files.length)return;
+    const {error}=await supabaseClient.storage.from("product-images").remove(files);
+    if(error)console.warn("MAN MODE could not roll back uploaded product images",error);
   }
   $("productForm").addEventListener("submit",async e=>{
     e.preventDefault(); const btn=$("saveProductBtn"); btn.disabled=true; $("productStatus").textContent="Saving product…";
@@ -187,25 +193,25 @@
       if(!(await isAdmin())) throw new Error("Admin session expired. Please sign in again.");
       const id=$("productId").value, old=state.products.find(p=>p.id===id);
       const selectedImage=$("productImage").files[0];
-      let uploaded=null, railUploaded=null, railWarning="";
-      if(selectedImage){
-        $("productStatus").textContent="Uploading original product photo…";
-        uploaded=await uploadImage(selectedImage,"original-");
-        try{
+      let uploaded=null, railUploaded=null;
+      try {
+        if(selectedImage){
+          $("productStatus").textContent="Uploading original product photo…";
+          uploaded=await uploadImage(selectedImage,"original-");
           $("productStatus").textContent="Removing background on this device… first use may take a little longer.";
           const transparentFile=await removeProductBackground(selectedImage);
           $("productStatus").textContent="Saving transparent rail image…";
           railUploaded=await uploadImage(transparentFile,"rail-");
-        }catch(bgError){
-          console.warn("MAN MODE rail background removal failed",bgError);
-          railWarning=" Original photo saved; transparent rail cutout could not be generated on this device. You can retry by editing the product and uploading the image again.";
         }
+        const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded?.url||old?.image_url||null,rail_image_url:railUploaded?.url||old?.rail_image_url||null};
+        const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
+        if(result.error) throw result.error;
+        $("productStatus").textContent=(id?"Product updated successfully.":"Product added successfully.")+(selectedImage?" Original and transparent rail images saved.":"");
+        resetProductForm(); $("productEditor").hidden=true; await refreshAll();
+      } catch(error) {
+        await removeUploadedProductFiles([uploaded?.path,railUploaded?.path]);
+        throw error;
       }
-      const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded||old?.image_url||null,rail_image_url:railUploaded||old?.rail_image_url||null};
-      const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
-      if(result.error) throw result.error;
-      $("productStatus").textContent=(id?"Product updated successfully.":"Product added successfully.")+railWarning;
-      resetProductForm(); $("productEditor").hidden=true; await refreshAll();
     } catch(error) { fail($("productStatus"),error); }
     finally {btn.disabled=false;}
   });
