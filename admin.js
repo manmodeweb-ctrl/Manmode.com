@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id);
 
   function initPreviewDemo() {
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     $("loginGate").hidden = true;
     $("adminApp").hidden = false;
     $("adminIdentity").textContent = "PREVIEW · DEMO MODE";
@@ -72,7 +73,7 @@
     function renderLocalAssets(def) {
       const items = localAssets.get(def.input) || [];
       $(def.list).innerHTML = items.length ? items.map((item,index) =>
-        '<div class="demo-local-image"><img src="'+item.url+'" alt=""><span>'+item.name+'</span><button class="btn" type="button" data-demo-remove="'+index+'">Remove</button></div>'
+        '<div class="demo-local-image"><img src="'+item.url+'" alt=""><span>'+escapeHtml(item.name)+'</span><button class="btn" type="button" data-demo-remove="'+index+'">Remove</button></div>'
       ).join("") : "No demo images uploaded yet.";
       $(def.list).querySelectorAll("[data-demo-remove]").forEach(button => button.addEventListener("click", () => {
         const items = localAssets.get(def.input);
