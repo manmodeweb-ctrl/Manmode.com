@@ -110,3 +110,11 @@
 .rail-hanger svg{position:relative!important;z-index:5!important;display:block!important;width:min(100%,142px)!important;height:96px!important;overflow:visible!important}
 .rail-garment{margin-top:0!important;height:clamp(185px,26vw,275px)!important}
 @media(max-width:600px){.rail-metal{top:31px!important}.rail-hanger{height:92px!important;flex-basis:92px!important;margin-bottom:-12px!important}.rail-hanger svg{height:92px!important}.rail-garment{height:205px!important}}
+
+
+/* Reference-matched hanger proportions: low curved hook, rounded velvet shoulders and rail crossing. */
+.rail-metal{top:30px!important;z-index:8!important}
+.rail-hanger{height:116px!important;flex-basis:116px!important;margin:0 auto -10px!important;z-index:5!important;overflow:visible!important}
+.rail-hanger svg{width:min(100%,142px)!important;height:116px!important;overflow:visible!important}
+.rail-garment{margin-top:0!important}
+@media(max-width:600px){.rail-metal{top:30px!important}.rail-hanger{height:110px!important;flex-basis:110px!important;margin-bottom:-9px!important}.rail-hanger svg{height:110px!important}}
