@@ -94,7 +94,7 @@
     $("resetStatus").textContent="Verifying code…";
     try{
       const email=$("resetEmail").value.trim().toLowerCase();
-      const token=$("resetCode").value.trim().replace(/\\s+/g,"");
+      const token=$("resetCode").value.trim().replace(/\s+/g,"");
       const password=$("newAdminPassword").value;
       if(password.length<8) throw new Error("Use at least 8 characters for the new password.");
       if(password!==$("confirmAdminPassword").value) throw new Error("The new passwords do not match.");
