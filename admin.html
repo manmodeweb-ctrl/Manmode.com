@@ -70,7 +70,9 @@ th{color:#777!important}
 </style>
 </head>
 <body>
-<div id="loginGate" hidden><p class="kicker">MAN MODE / PRIVATE ACCESS</p><h1>ADMIN SIGN IN</h1><p class="muted">Sign in with your authorized administrator account.</p><form id="loginForm"><input id="adminEmail" type="email" placeholder="Admin email" required autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" required autocomplete="current-password"><button class="btn primary" type="submit">SIGN IN</button><p id="loginStatus"></p></form></div>
+<div id="loginGate" hidden><p class="kicker">MAN MODE / PRIVATE ACCESS</p><h1>ADMIN SIGN IN</h1><p class="muted">Sign in with your authorized administrator account.</p><form id="loginForm"><input id="adminEmail" type="email" placeholder="Admin email" required autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" required autocomplete="current-password"><button class="btn primary" type="submit">SIGN IN</button><button class="btn" id="showForgotPassword" type="button">Forgot password?</button><p id="loginStatus"></p></form>
+<div id="forgotPasswordPanel" hidden style="margin-top:18px;border-top:1px solid #e5e5e5;padding-top:18px"><h2 style="font:700 17px 'Manrope';color:#111">RESET PASSWORD</h2><p class="muted">Enter your admin email. We’ll send a verification code.</p><form id="resetRequestForm" style="display:grid;gap:10px"><input id="resetEmail" type="email" placeholder="Admin email" required autocomplete="email"><button class="btn primary" type="submit" id="sendResetCodeBtn">SEND VERIFICATION CODE</button></form>
+<form id="resetVerifyForm" hidden style="display:grid;gap:10px;margin-top:14px"><input id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Email verification code" required><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="New password (at least 8 characters)" required><input id="confirmAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Confirm new password" required><button class="btn primary" type="submit" id="verifyResetBtn">VERIFY CODE & RESET PASSWORD</button></form><button class="btn" id="backToLogin" type="button" style="margin-top:10px">BACK TO SIGN IN</button><p id="resetStatus" role="status" aria-live="polite"></p></div></div>
 <div class="admin-shell" id="adminApp" hidden>
 <aside class="admin-side"><a class="admin-logo" href="admin.html">MAN<span>MODE.</span></a><p class="side-label">WORKSPACE</p>
 <nav class="side-nav">
@@ -131,5 +133,5 @@ th{color:#777!important}
 
 <p id="notice" role="status" aria-live="polite"></p>
 </main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js?v=gallery-cleanup-20261130-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js?v=admin-otp-reset-20261211-1"></script>
 </body></html>
