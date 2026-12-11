@@ -70,6 +70,48 @@
     } catch(error) { $("loginStatus").textContent=error.message; }
     finally { btn.disabled=false; }
   });
+  // Email OTP password recovery. Supabase email template must render {{ .Token }} for recovery.
+  const forgotPanel = $("forgotPasswordPanel");
+  $("showForgotPassword").addEventListener("click",()=>{
+    $("resetEmail").value=$("adminEmail").value.trim();
+    forgotPanel.hidden=false; $("resetStatus").textContent=""; $("resetVerifyForm").hidden=true;
+  });
+  $("backToLogin").addEventListener("click",()=>{forgotPanel.hidden=true;$("resetStatus").textContent="";});
+  $("resetRequestForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const btn=$("sendResetCodeBtn"); btn.disabled=true;
+    $("resetStatus").textContent="Sending verification code…";
+    try{
+      const email=$("resetEmail").value.trim().toLowerCase();
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+      if(error) throw error;
+      $("resetVerifyForm").hidden=false;
+      $("resetStatus").textContent="If this email belongs to an account, a verification code has been sent. Check your inbox and spam folder.";
+    }catch(error){$("resetStatus").textContent="Could not send the code: "+error.message;}
+    finally{btn.disabled=false;}
+  });
+  $("resetVerifyForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const btn=$("verifyResetBtn"); btn.disabled=true;
+    $("resetStatus").textContent="Verifying code…";
+    try{
+      const email=$("resetEmail").value.trim().toLowerCase();
+      const token=$("resetCode").value.trim().replace(/\\s+/g,"");
+      const password=$("newAdminPassword").value;
+      if(password.length<8) throw new Error("Use at least 8 characters for the new password.");
+      if(password!==$("confirmAdminPassword").value) throw new Error("The new passwords do not match.");
+      const {data,error}=await supabaseClient.auth.verifyOtp({email,token,type:"recovery"});
+      if(error) throw error;
+      if(!data?.user) throw new Error("The verification did not return a valid account session.");
+      const {error:updateError}=await supabaseClient.auth.updateUser({password});
+      if(updateError) throw updateError;
+      await supabaseClient.auth.signOut();
+      $("resetVerifyForm").hidden=true; $("resetRequestForm").hidden=false;
+      $("resetCode").value=""; $("newAdminPassword").value=""; $("confirmAdminPassword").value="";
+      $("adminEmail").value=email; $("adminPassword").value="";
+      $("forgotPasswordPanel").hidden=true;
+      $("loginStatus").textContent="Password reset successfully. Sign in with your new password.";
+    }catch(error){$("resetStatus").textContent="Password reset failed: "+error.message;}
+    finally{btn.disabled=false;}
+  });
   $("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();state.user=null;showLogin("You have signed out.");});
   supabaseClient.auth.onAuthStateChange((_event,session)=>{ if(!session) showLogin(); });
 
