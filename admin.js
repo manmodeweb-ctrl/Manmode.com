@@ -145,8 +145,10 @@
   $("productSearch").addEventListener("input",renderProducts); $("productFilter").addEventListener("change",renderProducts);
   function resetProductForm() {
     $("productForm").reset(); $("productId").value=""; $("productStock").value=0; $("productSizes").value=""; $("productColors").value=""; $("productActive").checked=true;
+    $("productPlacementChoices").hidden=true; $("placementGrid").checked=true;
     $("productEditorTitle").textContent="Add product"; $("saveProductBtn").textContent="Save product"; $("productStatus").textContent="";
   }
+  $("productImage").addEventListener("change",()=>{$("productPlacementChoices").hidden=!$("productImage").files.length;});
   $("newProductBtn").addEventListener("click",()=>{$("productEditor").hidden=false;resetProductForm();$("productEditor").scrollIntoView({behavior:"smooth"});});
   $("cancelProductBtn").addEventListener("click",()=>{$("productEditor").hidden=true;resetProductForm();});
   function editProduct(id) {
