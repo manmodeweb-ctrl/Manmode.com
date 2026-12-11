@@ -125,3 +125,10 @@
 .rail-viewport{position:relative!important;z-index:9!important}
 .rail-hanger{position:relative!important;z-index:10!important}
 .rail-hanger svg{position:relative!important;z-index:10!important}
+
+
+/* Correct hook/rod overlap: the metal rod crosses in front of the hook, not behind it. */
+.rail-metal{z-index:12!important}
+.rail-viewport{z-index:9!important}
+.rail-hanger{z-index:10!important}
+.rail-hanger svg{z-index:10!important}
