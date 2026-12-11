@@ -212,7 +212,7 @@
           const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
           if(result.error) throw result.error;
         }
-        if(selectedImage && placement!=="grid"){
+        if(selectedImage){
           $("productStatus").textContent="Adding image to the selected homepage section…";
           const {data:themeRow,error:themeReadError}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();
           if(themeReadError) throw themeReadError;
@@ -227,7 +227,7 @@
           theme.railItemsManaged=true;
           if(placement==="hero"){
             theme.heroSlides=[...(theme.heroSlides||[]),{name:record.name,category:"MAN MODE COLLECTION",price:record.price,image_url:uploaded.url}];
-          } else {
+          } else if(placement==="rail"){
             theme.railItems=[...(theme.railItems||[]),{name:record.name,price:record.price,sizes:record.sizes,image:railUploaded.url,image_url:uploaded.url,url:"products.html"}];
           }
           const {error:themeSaveError}=await supabaseClient.from("site_settings").upsert({key:"active_theme",value:theme,updated_at:new Date().toISOString()},{onConflict:"key"});
