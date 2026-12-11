@@ -193,20 +193,47 @@
       if(!(await isAdmin())) throw new Error("Admin session expired. Please sign in again.");
       const id=$("productId").value, old=state.products.find(p=>p.id===id);
       const selectedImage=$("productImage").files[0];
+      const placement=document.querySelector('input[name="productPlacement"]:checked')?.value||"grid";
       let uploaded=null, railUploaded=null;
       try {
         if(selectedImage){
-          $("productStatus").textContent="Uploading original product photo…";
+          $("productStatus").textContent="Uploading selected image…";
           uploaded=await uploadImage(selectedImage,"original-");
+        }
+        const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:false,active:placement==="grid"?$("productActive").checked:false,image_url:uploaded?.url||old?.image_url||null,rail_image_url:old?.rail_image_url||null};
+        if(selectedImage && placement==="rail"){
           $("productStatus").textContent="Removing background on this device… first use may take a little longer.";
           const transparentFile=await removeProductBackground(selectedImage);
-          $("productStatus").textContent="Saving transparent rail image…";
+          $("productStatus").textContent="Saving transparent hanger image…";
           railUploaded=await uploadImage(transparentFile,"rail-");
+          record.rail_image_url=railUploaded.url;
         }
-        const record={name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),old_price:$("oldPrice").value?Number($("oldPrice").value):null,stock:Number($("productStock").value),description:$("productDescription").value.trim(),sizes:parseOptions($("productSizes").value),colors:parseOptions($("productColors").value),featured:$("productFeatured").checked,active:$("productActive").checked,image_url:uploaded?.url||old?.image_url||null,rail_image_url:railUploaded?.url||old?.rail_image_url||null};
-        const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
-        if(result.error) throw result.error;
-        $("productStatus").textContent=(id?"Product updated successfully.":"Product added successfully.")+(selectedImage?" Original and transparent rail images saved.":"");
+        if(placement==="grid" || id){
+          const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
+          if(result.error) throw result.error;
+        }
+        if(selectedImage && placement!=="grid"){
+          $("productStatus").textContent="Adding image to the selected homepage section…";
+          const {data:themeRow,error:themeReadError}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();
+          if(themeReadError) throw themeReadError;
+          const theme={...(themeRow?.value||{})};
+          if(!theme.heroSlidesManaged){
+            theme.heroSlides=(state.products||[]).filter(p=>p.active!==false&&p.image_url).map(p=>({id:p.id,name:p.name,category:p.category,price:p.price,image_url:p.image_url}));
+          }
+          if(!theme.railItemsManaged){
+            theme.railItems=(state.products||[]).filter(p=>p.active!==false&&p.image_url).map(p=>({id:p.id,name:p.name,price:p.price,sizes:p.sizes||[],image:p.rail_image_url||p.image_url,image_url:p.image_url,url:"products.html"}));
+          }
+          theme.heroSlidesManaged=true;
+          theme.railItemsManaged=true;
+          if(placement==="hero"){
+            theme.heroSlides=[...(theme.heroSlides||[]),{name:record.name,category:"MAN MODE COLLECTION",price:record.price,image_url:uploaded.url}];
+          } else {
+            theme.railItems=[...(theme.railItems||[]),{name:record.name,price:record.price,sizes:record.sizes,image:railUploaded.url,image_url:uploaded.url,url:"products.html"}];
+          }
+          const {error:themeSaveError}=await supabaseClient.from("site_settings").upsert({key:"active_theme",value:theme,updated_at:new Date().toISOString()},{onConflict:"key"});
+          if(themeSaveError) throw themeSaveError;
+        }
+        $("productStatus").textContent=(placement==="hero"?"Image added to Hero Banner.":placement==="rail"?"Background removed and image added to ON THE RAIL.":"Product saved to the normal Product Grid.")+(selectedImage?" Upload complete.":"");
         resetProductForm(); $("productEditor").hidden=true; await refreshAll();
       } catch(error) {
         await removeUploadedProductFiles([uploaded?.path,railUploaded?.path]);
@@ -302,7 +329,7 @@
       const logo=await uploadThemeAsset($("themeLogoFile").files[0],"logo");
       const banner=await uploadThemeAsset($("themeBannerFile").files[0],"banner");
       themeDraft={...themeDraft,logoText:themeVal("themeLogoText")||"MAN MODE",logoUrl:logo||themeDraft.logoUrl||"",bannerUrl:banner||themeDraft.bannerUrl||"",
-        railKicker:themeVal("themeRailKicker"),railTitle:themeVal("themeRailTitle"),railCopy:themeVal("themeRailCopy"),railAutoSlideSeconds:Math.max(2,Math.min(20,Number(themeVal("railAutoSlideSeconds"))||4.2)),railItems:(()=>{try{const v=JSON.parse(themeVal("railItemsJson")||"[]");if(!Array.isArray(v))throw new Error("Rail products must be a JSON array.");return v;}catch(e){throw new Error("ON THE RAIL products JSON is invalid: "+e.message);}})(),reviewsTitle:themeVal("themeReviewsTitle"),reviews:[1,2,3].map(i=>({name:themeVal("reviewName"+i),text:themeVal("reviewText"+i)})),
+        railKicker:themeVal("themeRailKicker"),railTitle:themeVal("themeRailTitle"),railCopy:themeVal("themeRailCopy"),railAutoSlideSeconds:Math.max(2,Math.min(20,Number(themeVal("railAutoSlideSeconds"))||4.2)),railItems:(()=>{try{const v=JSON.parse(themeVal("railItemsJson")||"[]");if(!Array.isArray(v))throw new Error("Rail products must be a JSON array.");return v;}catch(e){throw new Error("ON THE RAIL products JSON is invalid: "+e.message);}})(),railItemsManaged:true,reviewsTitle:themeVal("themeReviewsTitle"),reviews:[1,2,3].map(i=>({name:themeVal("reviewName"+i),text:themeVal("reviewText"+i)})),
         announcement:themeVal("themeAnnouncement"),eyebrow:themeVal("themeEyebrow"),heroTitle:themeVal("themeHeroTitle"),heroHighlight:themeVal("themeHeroHighlight"),
         heroCopy:themeVal("themeHeroCopy"),buttonText:themeVal("themeButtonText"),preset:themeVal("themePreset"),
         colors:{accent:"#111111",bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666"},
