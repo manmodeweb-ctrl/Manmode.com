@@ -82,7 +82,7 @@
     $("resetStatus").textContent="Sending verification code…";
     try{
       const email=$("resetEmail").value.trim().toLowerCase();
-      const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin + "/admin.html"});
       if(error) throw error;
       $("resetVerifyForm").hidden=false;
       $("resetStatus").textContent="If this email belongs to an account, a verification code has been sent. Check your inbox and spam folder.";
