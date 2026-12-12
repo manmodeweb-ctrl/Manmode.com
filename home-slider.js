@@ -80,9 +80,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if(settingsResult.error)throw settingsResult.error;
       if(productsResult.error)throw productsResult.error;
       const theme=settingsResult.data?.value||{};
+      const catalog=productsResult.data||[];
       const live=theme.heroSlidesManaged===true
-        ? (Array.isArray(theme.heroSlides)?theme.heroSlides:[]).filter(p=>p&&p.image_url)
-        : (productsResult.data||[]).filter(p=>p&&p.image_url&&p.active!==false).sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))).slice(0,8);
+        ? (Array.isArray(theme.heroSlides)?theme.heroSlides:[]).filter(p=>p&&p.image_url).map(p=>{
+            const match=catalog.find(q=>(p.id&&String(q.id)===String(p.id))||String(q.image_url||"")===String(p.image_url)||String(q.name||"").trim().toLowerCase()===String(p.name||"").trim().toLowerCase());
+            return {...p,id:p.id||match?.id,category:p.category||match?.category||"MAN MODE COLLECTION"};
+          })
+        : catalog.filter(p=>p&&p.image_url&&p.active!==false).sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))).slice(0,8);
       if(live.length){items=live.map(p=>({...p,category:p.category||"MAN MODE COLLECTION"}));index=0;renderCards();render();restart();}
     }catch(e){console.warn("MAN MODE live slider fallback remains active:",e);}
   })();
