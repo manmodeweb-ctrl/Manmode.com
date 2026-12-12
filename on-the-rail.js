@@ -21,7 +21,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       if(theme.railCopy) $("[data-rail-copy]").textContent=theme.railCopy;
       activeProducts=Array.isArray(products)?products.filter(p=>p&&p.image_url):[];
       items=theme.railItemsManaged===true
-        ? (Array.isArray(theme.railItems)?theme.railItems:[]).filter(p=>p&&p.image)
+        ? (Array.isArray(theme.railItems)?theme.railItems:[]).filter(p=>p&&p.image).map(p=>{
+            const match=activeProducts.find(q=>(p.id&&String(q.id)===String(p.id))||String(q.image_url||"")===String(p.image_url||"")||String(q.name||"").trim().toLowerCase()===String(p.name||"").trim().toLowerCase());
+            const productId=p.id||match?.id;
+            return {...p,id:productId,url:productId?"product-detail.html?id="+encodeURIComponent(productId):"products.html"};
+          })
         : activeProducts.map(p=>({...p,image:p.rail_image_url||p.image_url,url:"product-detail.html?id="+encodeURIComponent(p.id)}));
     }
   }catch(e){console.warn("ON THE RAIL could not load saved products",e);}
