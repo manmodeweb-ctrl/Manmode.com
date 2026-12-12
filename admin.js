@@ -210,9 +210,14 @@
           railUploaded=await uploadImage(transparentFile,"rail-");
           record.rail_image_url=railUploaded.url;
         }
-        if(placement==="grid" || id){
-          const result=id?await supabaseClient.from("products").update(record).eq("id",id):await supabaseClient.from("products").insert(record);
+        let savedProductId=id||"";
+        if(id){
+          const result=await supabaseClient.from("products").update(record).eq("id",id);
           if(result.error) throw result.error;
+        } else {
+          const result=await supabaseClient.from("products").insert(record).select("id").single();
+          if(result.error) throw result.error;
+          savedProductId=result.data.id;
         }
         if(selectedImage){
           $("productStatus").textContent="Adding image to the selected homepage section…";
@@ -228,9 +233,9 @@
           theme.heroSlidesManaged=true;
           theme.railItemsManaged=true;
           if(placement==="hero"){
-            theme.heroSlides=[...(theme.heroSlides||[]),{name:record.name,category:"MAN MODE COLLECTION",price:record.price,image_url:uploaded.url}];
+            theme.heroSlides=[...(theme.heroSlides||[]),{id:savedProductId,name:record.name,category:"MAN MODE COLLECTION",price:record.price,image_url:uploaded.url}];
           } else if(placement==="rail"){
-            theme.railItems=[...(theme.railItems||[]),{name:record.name,price:record.price,sizes:record.sizes,image:railUploaded.url,image_url:uploaded.url,url:"products.html"}];
+            theme.railItems=[...(theme.railItems||[]),{id:savedProductId,name:record.name,price:record.price,sizes:record.sizes,image:railUploaded.url,image_url:uploaded.url,url:"product-detail.html?id="+encodeURIComponent(savedProductId)}];
           }
           const {error:themeSaveError}=await supabaseClient.from("site_settings").upsert({key:"active_theme",value:theme,updated_at:new Date().toISOString()},{onConflict:"key"});
           if(themeSaveError) throw themeSaveError;
