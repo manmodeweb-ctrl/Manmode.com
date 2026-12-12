@@ -73,13 +73,17 @@ document.addEventListener("DOMContentLoaded", () => {
   (async()=>{
     try{
       if(typeof supabaseClient==="undefined")return;
-      const request=supabaseClient.from("products").select("id,name,category,price,image_url,active,featured").eq("active",true).limit(8);
-      const result=await Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error("products query timed out")),5000))]);
-      if(result.error)throw result.error;
-      const live=(result.data||[]).filter(p=>p && p.image_url && p.active!==false)
-        .sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured)))
-        .slice(0,8).map(p=>({...p,category:p.category||"MAN MODE COLLECTION"}));
-      if(live.length){items=live;index=0;renderCards();render();restart();}
+      const [settingsResult,productsResult]=await Promise.all([
+        supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle(),
+        supabaseClient.from("products").select("id,name,category,price,image_url,active,featured").eq("active",true).limit(30)
+      ]);
+      if(settingsResult.error)throw settingsResult.error;
+      if(productsResult.error)throw productsResult.error;
+      const theme=settingsResult.data?.value||{};
+      const live=theme.heroSlidesManaged===true
+        ? (Array.isArray(theme.heroSlides)?theme.heroSlides:[]).filter(p=>p&&p.image_url)
+        : (productsResult.data||[]).filter(p=>p&&p.image_url&&p.active!==false).sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))).slice(0,8);
+      if(live.length){items=live.map(p=>({...p,category:p.category||"MAN MODE COLLECTION"}));index=0;renderCards();render();restart();}
     }catch(e){console.warn("MAN MODE live slider fallback remains active:",e);}
   })();
 });
