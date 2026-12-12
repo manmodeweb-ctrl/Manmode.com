@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  };
  try{
   if(typeof supabaseClient==="undefined")throw new Error("Store connection unavailable.");
-  const {data:p,error}=await supabaseClient.from("products").select("id,name,price,category,image_url,stock,description,sizes,colors,active").eq("id",id).eq("active",true).single();
+  const {data:p,error}=await supabaseClient.from("products").select("id,name,price,category,image_url,stock,description,sizes,colors,active").eq("id",id).single();
   if(error||!p)throw error||new Error("Product not found.");
   root.className="detail-layout";
   const photo=document.createElement("div");photo.className="detail-photo";const img=document.createElement("img");img.src=p.image_url||"https://placehold.co/900x1100/222/eee?text=MAN+MODE";img.alt=p.name||"MAN MODE product";photo.append(img);
