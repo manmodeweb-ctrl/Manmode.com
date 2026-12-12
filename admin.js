@@ -250,9 +250,33 @@
     if(error) say(error.message); else {say("Product visibility updated.");await refreshAll();}
   }
   async function deleteProduct(id) {
-    const p=state.products.find(x=>x.id===id); if(!p||!confirm('Delete "'+p.name+'" permanently?'))return;
+    const p=state.products.find(x=>x.id===id);
+    if(!p||!confirm('Delete "'+p.name+'" permanently?'))return;
+    say("Deleting product and removing its homepage placements…");
     const {error}=await supabaseClient.from("products").delete().eq("id",id);
-    if(error) say("Could not delete product: "+error.message); else {say("Product deleted.");await refreshAll();}
+    if(error){say("Could not delete product: "+error.message);return;}
+    try {
+      const {data:row,error:readError}=await supabaseClient.from("site_settings").select("value").eq("key","active_theme").maybeSingle();
+      if(readError)throw readError;
+      const theme={...(row?.value||{})};
+      const matches=item=>{
+        if(!item)return false;
+        if(item.id && String(item.id)===String(p.id))return true;
+        const sameName=String(item.name||"").trim().toLowerCase()===String(p.name||"").trim().toLowerCase();
+        const itemImage=String(item.image_url||item.image||"");
+        return sameName && (!itemImage || itemImage===String(p.image_url||"") || itemImage===String(p.rail_image_url||""));
+      };
+      if(Array.isArray(theme.heroSlides))theme.heroSlides=theme.heroSlides.filter(item=>!matches(item));
+      if(Array.isArray(theme.railItems))theme.railItems=theme.railItems.filter(item=>!matches(item));
+      const {error:saveError}=await supabaseClient.from("site_settings").upsert(
+        {key:"active_theme",value:theme,updated_at:new Date().toISOString()},{onConflict:"key"}
+      );
+      if(saveError)throw saveError;
+      say("Product deleted. Its Hero Banner, On the Rail and Product Grid entries have also been removed.");
+    } catch(cleanupError) {
+      say("Product deleted, but homepage placement cleanup needs attention: "+cleanupError.message);
+    }
+    await refreshAll();
   }
 
   function renderOrders() {
