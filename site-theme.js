@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const t=data?.value||{},root=document.documentElement,sections=t.sections||{},contact=t.contact||{};
     const colors={bg:"#ffffff",surface:"#ffffff",text:"#111111",muted:"#666666",accent:"#111111"};
     const visibilityStyle=document.createElement("style");
+    visibilityStyle.textContent += `\n.reference-nine.manmode-location-feature{display:block!important;background:#fff!important;color:#111!important;padding:0 0 20px!important;margin:0!important;text-align:center!important}.reference-nine.manmode-location-feature .location-feature-image{display:block;width:100%;height:auto;object-fit:contain;margin:0 auto}.reference-nine.manmode-location-feature .location-feature-action{display:inline-flex;align-items:center;gap:14px;margin:12px auto 0;padding:11px 20px;background:#111;color:#fff;text-decoration:none;font:700 11px Manrope,sans-serif}.reference-nine.manmode-location-feature .location-feature-action b{font-size:16px}@media(max-width:700px){.reference-nine.manmode-location-feature{padding-bottom:16px!important}.reference-nine.manmode-location-feature .location-feature-action{margin-top:9px;padding:10px 16px;font-size:10px}}\n`;
     visibilityStyle.textContent=`
       .product-showcase{padding:0;background:#fff;border-bottom:1px solid #e8e8e8}
       .studio-slide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);min-height:650px;max-width:1600px;margin:auto}
@@ -124,6 +125,17 @@ document.addEventListener("DOMContentLoaded",async()=>{
       if(contact.address){const p=document.createElement("p");p.className="footer-address";p.textContent=contact.address;social.appendChild(p);}
     }
 
+    const locationSection=document.querySelector(".reference-nine");
+    if(locationSection){
+      const imageUrl=String(t.locationImageUrl||"").trim();
+      if(t.locationEnabled===false){locationSection.hidden=true;}
+      else if(imageUrl){
+        locationSection.hidden=false;locationSection.classList.add("manmode-location-feature");locationSection.replaceChildren();
+        const img=document.createElement("img");img.className="location-feature-image";img.src=imageUrl;img.alt="MAN MODE shop location";img.loading="lazy";img.decoding="async";
+        const link=document.createElement("a");link.className="location-feature-action";link.href=String(t.locationButtonUrl||"products.html");link.textContent=String(t.locationButtonText||"Explore the Collection");
+        const arrow=document.createElement("b");arrow.textContent="→";link.append(arrow);locationSection.append(img,link);
+      }
+    }
     const reviews=document.querySelector("[data-theme-reviews]");
     if(reviews){const heading=reviews.querySelector("[data-reviews-title]");if(heading&&t.reviewsTitle)heading.textContent=t.reviewsTitle;const grid=reviews.querySelector("[data-reviews-grid]");if(grid&&Array.isArray(t.reviews)){const valid=t.reviews.filter(r=>r&&String(r.text||"").trim()).slice(0,8);grid.replaceChildren();if(!valid.length){const empty=document.createElement("p");empty.className="review-empty";empty.textContent="Customer feedback will appear here.";grid.append(empty);}valid.forEach(r=>{const card=document.createElement("article");card.className="review-card";const stars=document.createElement("span");stars.textContent="★★★★★";const quote=document.createElement("p");quote.textContent=r.text;const name=document.createElement("strong");name.textContent=r.name||"MAN MODE CUSTOMER";card.append(stars,quote,name);grid.append(card);});}}
     const hero=document.querySelector(".hero");
