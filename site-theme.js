@@ -82,6 +82,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
         .studio-model,.showcase-image-link{height:clamp(190px,55vw,300px)!important;min-height:0!important;max-height:300px!important}
       }
     `;
+    visibilityStyle.textContent += `
+      /* Keep the homepage location artwork within the site's normal content width. */
+      .reference-nine.manmode-location-feature{width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:0 16px 16px!important;box-sizing:border-box!important;overflow:hidden!important}
+      .reference-nine.manmode-location-feature .location-feature-image{display:block;width:100%!important;max-width:100%!important;height:auto!important;max-height:560px!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important}
+      .reference-nine.manmode-location-feature .location-feature-action{margin:10px auto 0!important;padding:9px 16px!important;font-size:10px!important}
+      @media(max-width:700px){.reference-nine.manmode-location-feature{padding:0 10px 12px!important}.reference-nine.manmode-location-feature .location-feature-image{max-height:300px!important}.reference-nine.manmode-location-feature .location-feature-action{margin-top:8px!important;padding:8px 14px!important;font-size:9px!important}}
+    `;
     document.head.appendChild(visibilityStyle);
     const css=(name,value)=>{if(value)root.style.setProperty(name,value);};
     css("--bg",colors.bg);css("--surface",colors.surface);css("--text",colors.text);css("--muted",colors.muted);css("--gold",colors.accent);
