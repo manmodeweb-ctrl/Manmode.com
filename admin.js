@@ -54,7 +54,7 @@
   async function guard() {
     try {
       if(!(await isAdmin())) { showLogin("This account is not listed as an administrator. Sign in with the authorized admin account."); return false; }
-      showApp(); await refreshAll(); return true;
+      showApp(); await refreshAll(); await refreshPushState(); return true;
     } catch(error) {
       showLogin(error.message);
       return false;
@@ -66,7 +66,7 @@
       const {error}=await supabaseClient.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
       if(error) throw error;
       if(!(await isAdmin())) { await supabaseClient.auth.signOut(); throw new Error("This account is not registered as an administrator."); }
-      showApp(); $("loginStatus").textContent=""; await refreshAll(); await cleanupOldDemoProductImages();
+      showApp(); $("loginStatus").textContent=""; await refreshAll(); await refreshPushState(); await cleanupOldDemoProductImages();
     } catch(error) { $("loginStatus").textContent=error.message; }
     finally { btn.disabled=false; }
   });
@@ -381,6 +381,61 @@
     set("themeAccent",d.colors.accent);set("themeBg",d.colors.bg);set("themeSurface",d.colors.surface);set("themeText",d.colors.text);set("themeMuted",d.colors.muted);set("themePreset",d.preset);
     Object.keys(d.sections).forEach(k=>$("toggle"+k[0].toUpperCase()+k.slice(1)).checked=d.sections[k]);
     $("themeStatus").textContent="Defaults loaded in the editor. Press SAVE & PUBLISH to apply them.";
+  }
+
+
+  // MAN MODE Web Push notifications
+  const PUSH_FUNCTION = "manmode-push";
+  const PUSH_VAPID = "vapid_public_key";
+  function pushStatus(message){ const el=$("pushStatus"); if(el) el.textContent=message; }
+  function urlBase64ToUint8Array(value){
+    const padding="=".repeat((4-value.length%4)%4);
+    const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));
+    return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+  }
+  async function pushInvoke(body){
+    const {data,error}=await supabaseClient.functions.invoke(PUSH_FUNCTION,{body});
+    if(error) throw error;
+    if(data?.error) throw new Error(data.error);
+    return data;
+  }
+  async function enablePush(){
+    const button=$("enablePushBtn"); button.disabled=true; pushStatus("Setting up notifications…");
+    try{
+      if(!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("This browser does not support web push. Open this site in the latest Google Chrome.");
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted") throw new Error("Notification permission was not granted. Allow notifications for this site in Chrome settings.");
+      const {data:{session}}=await supabaseClient.auth.getSession();
+      if(!session) throw new Error("Please sign in to the admin dashboard again.");
+      const init=await pushInvoke({action:"initialize"});
+      const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+      await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(init.publicKey)});
+      const saved=await pushInvoke({action:"subscribe",subscription:subscription.toJSON()});
+      $("testPushBtn").disabled=false;
+      pushStatus("Notifications enabled on this device. Tap SEND TEST to confirm delivery.");
+      button.textContent="NOTIFICATIONS ENABLED";
+      return saved;
+    }catch(error){pushStatus("Setup failed: "+(error?.message||String(error)));button.disabled=false;throw error;}
+  }
+  async function sendPushTest(){
+    const button=$("testPushBtn"); button.disabled=true; pushStatus("Sending test notification…");
+    try{
+      const result=await pushInvoke({action:"test"});
+      pushStatus(result.sent>0?"Test sent. Check your phone's notification panel.":"Test created, but no active device subscription was found.");
+    }catch(error){pushStatus("Test failed: "+(error?.message||String(error)));}
+    finally{button.disabled=false;}
+  }
+  $("enablePushBtn")?.addEventListener("click",()=>enablePush().catch(()=>{}));
+  $("testPushBtn")?.addEventListener("click",sendPushTest);
+  async function refreshPushState(){
+    if(!("serviceWorker" in navigator) || !("PushManager" in window)) {pushStatus("Open this dashboard in Google Chrome to enable notifications.");return;}
+    try{
+      const registration=await navigator.serviceWorker.getRegistration("/");
+      const subscription=registration?await registration.pushManager.getSubscription():null;
+      if(subscription){$("testPushBtn").disabled=false;$("enablePushBtn").textContent="NOTIFICATIONS ENABLED";pushStatus("A push subscription exists on this device. Send a test notification.");}
+    }catch(error){pushStatus(error.message);}
   }
 
   // Always require an explicit admin sign-in when this page is opened.
