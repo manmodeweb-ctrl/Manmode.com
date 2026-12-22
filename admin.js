@@ -400,11 +400,18 @@
     return data;
   }
   async function enablePush(){
-    const button=$("enablePushBtn"); button.disabled=true; pushStatus("Setting up notifications…");
+    const button=$("enablePushBtn"); button.disabled=true; pushStatus("Checking notification settings…");
     try{
+      if(!("Notification" in window)) throw new Error("This browser does not support notifications. Open the admin dashboard in Google Chrome.");
       if(!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("This browser does not support web push. Open this site in the latest Google Chrome.");
-      const permission=await Notification.requestPermission();
-      if(permission!=="granted") throw new Error("Notification permission was not granted. Allow notifications for this site in Chrome settings.");
+      let permission=Notification.permission;
+      if(permission==="default"){
+        pushStatus("Chrome permission request should appear now. Choose Allow.");
+        permission=await Notification.requestPermission();
+      }
+      if(permission==="denied") throw new Error("Chrome has already blocked notifications for MAN MODE. In Chrome, open this site > tap the lock/tune icon beside the address > Permissions > Notifications > Allow, then reload this page.");
+      if(permission!=="granted") throw new Error("Notifications were not allowed. Please allow notifications for MAN MODE in Chrome site settings.");
+      pushStatus("Permission is active. Connecting this device to MAN MODE…");
       const {data:{session}}=await supabaseClient.auth.getSession();
       if(!session) throw new Error("Please sign in to the admin dashboard again.");
       const init=await pushInvoke({action:"initialize"});
